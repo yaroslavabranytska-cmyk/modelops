@@ -1,1420 +1,1746 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ModelOps — Personal Modeling Bento</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-canvas: #09090B;
-      --card-dark: #131316;
-      --card-charcoal: #1B1B20;
-      --card-burgundy: #520A1D;
-      --burgundy-bright: #8A1533;
-      --card-sky: #DFF1FC;
-      --card-sky-soft: #EBF6FE;
-      --sky-accent: #93D5FA;
-      --sky-border: #B6E1FA;
-      --ink-light: #F4F4F6;
-      --ink-muted: #9898A3;
-      --ink-dark: #0C2338;
-      --ink-dark-muted: #3B5975;
-      --border-dark: #25252C;
-      --border-burgundy: #73122C;
-      --status-green: #22C55E;
-      --status-amber: #F59E0B;
-      --status-red: #EF4444;
-      --font-display: Impact, 'Anton', Haettenschweiler, 'Arial Narrow Bold', sans-serif;
-      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      --radius-bento: 22px;
-      --radius-inner: 14px;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      background-color: var(--bg-canvas);
-      color: var(--ink-light);
-      font-family: var(--font-body);
-      line-height: 1.45;
-      padding: 18px;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    .app-shell {
-      max-width: 1400px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    /* TOP BAR */
-    .topbar {
-      background: var(--card-dark);
-      border: 1px solid var(--border-dark);
-      border-radius: var(--radius-bento);
-      padding: 14px 22px;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-badge {
-      background: var(--sky-accent);
-      color: var(--ink-dark);
-      font-family: var(--font-display);
-      font-size: 1.25rem;
-      letter-spacing: 0.04em;
-      padding: 4px 12px;
-      border-radius: 10px;
-      text-transform: uppercase;
-    }
-
-    .brand-title {
-      font-family: var(--font-display);
-      font-size: 1.55rem;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-      color: var(--ink-light);
-    }
-
-    .sync-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      padding: 5px 11px;
-      border-radius: 999px;
-      background: rgba(147, 213, 250, 0.12);
-      color: var(--sky-accent);
-      border: 1px solid rgba(147, 213, 250, 0.28);
-    }
-
-    .sync-dot {
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: var(--status-green);
-      box-shadow: 0 0 8px var(--status-green);
-    }
-
-    .topbar-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .btn {
-      font-family: var(--font-body);
-      font-size: 0.78rem;
-      font-weight: 600;
-      border-radius: 11px;
-      padding: 8px 13px;
-      cursor: pointer;
-      border: 1px solid transparent;
-      transition: all 0.16s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn-sky {
-      background: var(--sky-accent);
-      color: var(--ink-dark);
-    }
-    .btn-sky:hover { background: #B8E4FC; }
-
-    .btn-burgundy {
-      background: var(--burgundy-bright);
-      color: #FFF;
-      border-color: var(--border-burgundy);
-    }
-    .btn-burgundy:hover { background: #A31B3E; }
-
-    .btn-ghost-dark {
-      background: var(--card-charcoal);
-      color: var(--ink-light);
-      border-color: var(--border-dark);
-    }
-    .btn-ghost-dark:hover { border-color: var(--sky-accent); color: var(--sky-accent); }
-
-    .btn-ghost-sky {
-      background: var(--card-sky-soft);
-      color: var(--ink-dark);
-      border-color: var(--sky-border);
-    }
-    .btn-ghost-sky:hover { background: #D2ECFB; }
-
-    /* BENTO GRID */
-    .bento-grid {
-      display: grid;
-      grid-template-columns: 320px 1fr 330px;
-      gap: 14px;
-      align-items: start;
-    }
-
-    .col-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .card {
-      border-radius: var(--radius-bento);
-      padding: 18px;
-      position: relative;
-    }
-
-    .card-dark {
-      background: var(--card-dark);
-      border: 1px solid var(--border-dark);
-    }
-
-    .card-burgundy {
-      background: linear-gradient(155deg, var(--card-burgundy) 0%, #2C0610 100%);
-      border: 1px solid var(--border-burgundy);
-    }
-
-    .card-sky {
-      background: var(--card-sky);
-      color: var(--ink-dark);
-      border: 1px solid var(--sky-border);
-    }
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .card-title {
-      font-family: var(--font-display);
-      font-size: 1.25rem;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
-    }
-
-    .tag-pill {
-      font-size: 0.68rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      padding: 3px 9px;
-      border-radius: 999px;
-    }
-
-    .tag-sky { background: rgba(147, 213, 250, 0.16); color: var(--sky-accent); }
-    .tag-dark-sky { background: var(--ink-dark); color: var(--card-sky); }
-
-    /* PROFILE CARD */
-    .profile-hero {
-      display: flex;
-      gap: 12px;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
-    .avatar-wrap {
-      width: 68px;
-      height: 84px;
-      border-radius: 14px;
-      overflow: hidden;
-      background: var(--card-charcoal);
-      border: 1px solid var(--sky-accent);
-      flex-shrink: 0;
-      position: relative;
-    }
-
-    .avatar-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-    }
-
-    .profile-name {
-      font-family: var(--font-display);
-      font-size: 1.35rem;
-      letter-spacing: 0.02em;
-      text-transform: uppercase;
-      line-height: 1.1;
-    }
-
-    .profile-meta {
-      font-size: 0.78rem;
-      color: var(--ink-muted);
-      margin-top: 4px;
-    }
-
-    .comp-box {
-      background: var(--card-sky);
-      color: var(--ink-dark);
-      border-radius: var(--radius-inner);
-      padding: 12px;
-      margin-bottom: 14px;
-    }
-
-    .comp-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 10px;
-    }
-
-    .comp-stat span {
-      display: block;
-      font-size: 0.65rem;
-      text-transform: uppercase;
-      font-weight: 700;
-      color: var(--ink-dark-muted);
-    }
-
-    .comp-stat strong {
-      font-size: 0.86rem;
-      font-weight: 700;
-    }
-
-    /* AGENCIES */
-    .agency-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .agency-item {
-      background: var(--card-charcoal);
-      border: 1px solid var(--border-dark);
-      border-radius: var(--radius-inner);
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .agency-name { font-weight: 700; font-size: 0.85rem; }
-    .agency-sub { font-size: 0.73rem; color: var(--ink-muted); }
-
-    /* CENTER: JOBS & PAYMENTS (SKY CARD) */
-    .filter-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-
-    .chip {
-      font-size: 0.72rem;
-      font-weight: 700;
-      padding: 5px 11px;
-      border-radius: 999px;
-      border: 1px solid var(--sky-border);
-      background: var(--card-sky-soft);
-      color: var(--ink-dark);
-      cursor: pointer;
-    }
-
-    .chip.active {
-      background: var(--ink-dark);
-      color: var(--card-sky);
-      border-color: var(--ink-dark);
-    }
-
-    .job-list {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .job-item {
-      background: var(--card-sky-soft);
-      border: 1px solid var(--sky-border);
-      border-radius: var(--radius-inner);
-      padding: 13px 14px;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .job-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 10px;
-    }
-
-    .job-client {
-      font-weight: 700;
-      font-size: 0.96rem;
-      color: var(--ink-dark);
-    }
-
-    .job-agency {
-      font-size: 0.76rem;
-      color: var(--ink-dark-muted);
-      margin-top: 2px;
-    }
-
-    .job-amount {
-      text-align: right;
-    }
-
-    .job-net {
-      font-family: var(--font-display);
-      font-size: 1.25rem;
-      color: var(--ink-dark);
-      letter-spacing: 0.02em;
-    }
-
-    .job-gross {
-      font-size: 0.7rem;
-      color: var(--ink-dark-muted);
-    }
-
-    .job-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding-top: 8px;
-      border-top: 1px solid rgba(12, 35, 56, 0.09);
-    }
-
-    .inline-select {
-      font-family: var(--font-body);
-      font-size: 0.74rem;
-      font-weight: 700;
-      padding: 5px 9px;
-      border-radius: 8px;
-      border: 1px solid var(--sky-border);
-      background: #FFF;
-      color: var(--ink-dark);
-      cursor: pointer;
-    }
-
-    .mini-actions {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
-
-    .mini-btn {
-      font-size: 0.7rem;
-      font-weight: 600;
-      padding: 4px 8px;
-      border-radius: 7px;
-      border: 1px solid rgba(12, 35, 56, 0.16);
-      background: #FFF;
-      color: var(--ink-dark);
-      cursor: pointer;
-    }
-    .mini-btn:hover { background: var(--ink-dark); color: #FFF; }
-
-    /* RIGHT: PAYOUT SUMMARY & PHOTOS */
-    .kpi-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      margin-top: 8px;
-    }
-
-    .kpi-box {
-      background: rgba(0, 0, 0, 0.28);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: var(--radius-inner);
-      padding: 11px;
-    }
-
-    .kpi-label {
-      font-size: 0.68rem;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: #E2C6CD;
-      font-weight: 600;
-    }
-
-    .kpi-val {
-      font-family: var(--font-display);
-      font-size: 1.45rem;
-      color: #FFF;
-      margin-top: 2px;
-      letter-spacing: 0.02em;
-    }
-
-    .kpi-val.sky { color: var(--sky-accent); }
-
-    .photo-task {
-      background: var(--card-charcoal);
-      border: 1px solid var(--border-dark);
-      border-radius: var(--radius-inner);
-      padding: 11px;
-      display: flex;
-      flex-direction: column;
-      gap: 7px;
-      margin-bottom: 8px;
-    }
-
-    .photo-task-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .dark-select, .dark-input {
-      background: var(--bg-canvas);
-      color: var(--ink-light);
-      border: 1px solid var(--border-dark);
-      border-radius: 8px;
-      padding: 5px 8px;
-      font-size: 0.74rem;
-      font-family: var(--font-body);
-    }
-
-    .dark-input { width: 100%; }
-
-    /* PORTFOLIO BOTTOM BENTO */
-    .portfolio-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 12px;
-    }
-
-    .port-card {
-      background: var(--card-charcoal);
-      border: 1px solid var(--border-dark);
-      border-radius: var(--radius-inner);
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .port-img {
-      width: 100%;
-      height: 260px;
-      object-fit: cover;
-      background: #0F0F12;
-    }
-
-    .port-info {
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-    }
-
-    /* OPTIONAL SCHENGEN TRACKER */
-    .schengen-bar {
-      height: 10px;
-      background: var(--bg-canvas);
-      border-radius: 999px;
-      overflow: hidden;
-      margin: 10px 0;
-      border: 1px solid var(--border-dark);
-    }
-
-    .schengen-fill {
-      height: 100%;
-      background: var(--sky-accent);
-      transition: width 0.3s ease;
-    }
-
-    /* MODALS */
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.78);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 1000;
-    }
-
-    .modal-backdrop.open { display: flex; }
-
-    .modal-box {
-      background: var(--card-dark);
-      border: 1px solid var(--sky-accent);
-      border-radius: var(--radius-bento);
-      width: 100%;
-      max-width: 480px;
-      padding: 20px;
-      max-height: 90vh;
-      overflow-y: auto;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-top: 12px;
-    }
-
-    .form-full { grid-column: 1 / -1; }
-
-    .field label {
-      display: block;
-      font-size: 0.72rem;
-      color: var(--ink-muted);
-      margin-bottom: 4px;
-      font-weight: 600;
-    }
-
-    .field input, .field select {
-      width: 100%;
-      background: var(--bg-canvas);
-      border: 1px solid var(--border-dark);
-      color: var(--ink-light);
-      padding: 9px 10px;
-      border-radius: 10px;
-      font-size: 0.82rem;
-      font-family: var(--font-body);
-    }
-
-    @media (max-width: 1120px) {
-      .bento-grid { grid-template-columns: 1fr 1fr; }
-      .col-right { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; }
-    }
-
-    @media (max-width: 740px) {
-      .bento-grid, .col-right { grid-template-columns: 1fr; }
-      body { padding: 10px; }
-    }
-
-    /* PRINT INVOICE CLEAN STYLE */
-    @media print {
-      body * { visibility: hidden; }
-      #print-area, #print-area * { visibility: visible; }
-      #print-area {
-        position: fixed;
-        inset: 0;
-        background: #FFF !important;
-        color: #111 !important;
-        padding: 40px;
-      }
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MODELOPS — Pastel Sky & Oxblood Bento ERP</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Anton & Oswald (Impact fallbacks) + Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        obsidian: '#09090B',
+                        charcoal: '#131317',
+                        slateDark: '#1A1A20',
+                        skyCard: '#DFF1FC',
+                        skySoft: '#EBF6FE',
+                        skyBorder: '#A5D8F8',
+                        skyPastel: '#93D5FA',
+                        skyGlow: '#BAE6FD',
+                        navyInk: '#0C2338',
+                        burgundy: '#6E0D25',
+                        oxblood: '#8F1533',
+                        crimsonSoft: '#B01E42',
+                        snowText: '#F4F7FA',
+                        ashGray: '#8E949E'
+                    },
+                    fontFamily: {
+                        impact: ['Impact', '"Anton"', '"Oswald"', 'sans-serif'],
+                        sans: ['"Inter"', '"Helvetica Neue"', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #09090B;
+            color: #F4F7FA;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .impact-display {
+            font-family: 'Impact', 'Anton', 'Oswald', sans-serif;
+            letter-spacing: 0.025em;
+            text-transform: uppercase;
+        }
+        .bento-tile {
+            border-radius: 22px;
+            transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+        }
+        .bento-tile:hover {
+            transform: translateY(-2px);
+        }
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(147, 213, 250, 0.45);
+            border-radius: 9999px;
+        }
+        @media print {
+            body {
+                background: #FFFFFF !important;
+                color: #000000 !important;
+            }
+            body * {
+                visibility: hidden;
+            }
+            #invoice-printable-area, #invoice-printable-area * {
+                visibility: visible;
+                color: #000000 !important;
+                background: #FFFFFF !important;
+            }
+            #invoice-printable-area {
+                position: fixed;
+                left: 0;
+                top: 0;
+                width: 100%;
+                padding: 2rem;
+            }
+            .no-print {
+                display: none !important;
+            }
+        }
+    </style>
 </head>
-<body>
-  <div class="app-shell">
-    <!-- TOP BAR -->
-    <header class="topbar">
-      <div class="brand">
-        <span class="brand-badge">ModelOps</span>
-        <span class="brand-title">Career & Finance Bento</span>
-        <span class="sync-pill" id="sync-status">
-          <span class="sync-dot" id="sync-dot"></span>
-          <span id="sync-label">Connecting Cloud...</span>
-        </span>
-      </div>
+<body class="min-h-screen bg-obsidian text-snowText selection:bg-skyPastel selection:text-navyInk pb-14">
 
-      <div class="topbar-actions">
-        <button class="btn btn-sky" onclick="openModal('job-modal')">+ Add Booking</button>
-        <button class="btn btn-burgundy" onclick="openModal('photo-modal')">+ Add Portfolio</button>
-        <button class="btn btn-ghost-dark" onclick="toggleSchengen()" id="schengen-toggle-btn">Schengen 90/180: OFF</button>
-        <button class="btn btn-ghost-dark" onclick="exportBackup()">Export</button>
-        <label class="btn btn-ghost-dark" style="cursor:pointer;">
-          Import <input type="file" accept=".json" style="display:none" onchange="importBackup(event)" />
-        </label>
-      </div>
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 bg-charcoal text-snowText border border-skyPastel/60 px-4 py-2.5 rounded-2xl shadow-2xl text-xs font-bold uppercase tracking-wider flex items-center gap-2.5 pointer-events-none">
+        <span class="w-2 h-2 rounded-full bg-skyPastel animate-pulse"></span>
+        <span id="toast-message">Saved</span>
+    </div>
+
+    <!-- Top Laconic Floating Bento Header -->
+    <header class="max-w-[1440px] mx-auto px-4 sm:px-6 pt-5 pb-3">
+        <div class="bg-charcoal/95 backdrop-blur-md border border-white/10 rounded-2xl px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand -->
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-burgundy to-oxblood flex items-center justify-center border border-skyPastel/40">
+                    <span class="impact-display text-lg text-snowText">M</span>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <span class="impact-display text-2xl text-snowText leading-none">MODEL<span class="text-skyPastel">OPS</span></span>
+                    <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-skyPastel/15 text-skyPastel border border-skyPastel/30">Bento ERP</span>
+                    <span id="cloud-sync-badge" class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-obsidian border border-white/15 text-ashGray flex items-center gap-1.5">
+                        <span id="cloud-sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+                        <span id="cloud-sync-text">Syncing...</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Toggle Optional Schengen Module -->
+                <button onclick="toggleSchengenModule()" class="px-3 py-1.5 rounded-xl border border-white/10 bg-obsidian hover:border-skyPastel/60 text-xs font-semibold text-ashGray hover:text-skyPastel transition-colors flex items-center gap-1.5">
+                    <i data-lucide="plane" class="w-3.5 h-3.5 text-skyPastel"></i>
+                    <span id="header-schengen-label">Schengen 90/180: OFF</span>
+                </button>
+
+                <!-- Apple Calendar Sync All -->
+                <button onclick="exportAllShootsICS()" class="px-3 py-1.5 rounded-xl border border-skyPastel/30 bg-skyPastel/10 hover:bg-skyPastel hover:text-navyInk text-xs font-bold text-skyPastel transition-colors flex items-center gap-1.5" title="Export all jobs to Apple Calendar (.ics)">
+                    <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
+                    <span class="hidden sm:inline">Apple Calendar</span>
+                </button>
+
+                <!-- JSON Backup / Restore -->
+                <button onclick="exportBackup()" class="px-2.5 py-1.5 rounded-xl border border-white/10 bg-obsidian hover:border-skyPastel/60 text-ashGray hover:text-snowText text-xs font-semibold transition-colors flex items-center gap-1.5" title="Export Backup (.json)">
+                    <i data-lucide="download" class="w-3.5 h-3.5 text-skyPastel"></i>
+                    <span class="hidden md:inline">Backup</span>
+                </button>
+                <label class="cursor-pointer px-2.5 py-1.5 rounded-xl border border-white/10 bg-obsidian hover:border-skyPastel/60 text-ashGray hover:text-snowText text-xs font-semibold transition-colors flex items-center gap-1.5" title="Import Backup (.json)">
+                    <i data-lucide="upload" class="w-3.5 h-3.5 text-skyPastel"></i>
+                    <span class="hidden md:inline">Restore</span>
+                    <input type="file" accept=".json" onchange="importBackup(event)" class="hidden">
+                </label>
+
+                <!-- Primary CTA -->
+                <button onclick="openJobModal()" class="px-4 py-1.5 rounded-xl bg-burgundy hover:bg-oxblood border border-skyPastel/40 text-snowText text-xs font-bold uppercase tracking-wider transition-all flex items-center gap-1.5">
+                    <i data-lucide="plus" class="w-4 h-4 text-skyPastel"></i>
+                    <span>Add Job</span>
+                </button>
+            </div>
+        </div>
     </header>
 
-    <!-- MAIN BENTO GRID -->
-    <main class="bento-grid">
-      <!-- LEFT COLUMN: PROFILE & AGENCIES -->
-      <div class="col-stack">
-        <section class="card card-dark">
-          <div class="card-header">
-            <h2 class="card-title">Model Profile</h2>
-            <div style="display:flex; gap:6px;">
-              <label class="btn btn-ghost-dark" style="padding:5px 9px; font-size:0.72rem; cursor:pointer;">
-                Photo <input type="file" accept="image/*" style="display:none" onchange="uploadAvatar(event)" />
-              </label>
-              <button class="btn btn-sky" style="padding:5px 9px; font-size:0.72rem;" onclick="openProfileModal()">Edit</button>
-            </div>
-          </div>
+    <!-- ==================== JAPANESE BENTO GRID CONTAINER ==================== -->
+    <main class="max-w-[1440px] mx-auto px-4 sm:px-6 pt-2 space-y-4">
 
-          <div class="profile-hero">
-            <div class="avatar-wrap">
-              <img id="prof-avatar" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80" alt="Model Portrait" />
-            </div>
-            <div>
-              <div class="profile-name" id="prof-name">Yaroslava Branytska</div>
-              <div class="profile-meta" id="prof-base">Kyiv / Lisbon • @yaroslavabranytska</div>
-            </div>
-          </div>
+        <!-- TOP 12-COLUMN BENTO ROW: Unified Height & Laconic Balance -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
 
-          <!-- PASTEL SKY COMP CARD -->
-          <div class="comp-box">
-            <div class="comp-grid">
-              <div class="comp-stat"><span>Height</span><strong id="comp-height">178 cm</strong></div>
-              <div class="comp-stat"><span>Bust/Waist/Hips</span><strong id="comp-bwh">82-60-89</strong></div>
-              <div class="comp-stat"><span>Shoes / Hair</span><strong id="comp-shoe">39 EU • Brown</strong></div>
+            <!-- BENTO TILE 1 (4 Cols): PROFILE, COMP CARD & AGENCIES -->
+            <section class="lg:col-span-4 bento-tile bg-charcoal border border-white/10 overflow-hidden flex flex-col justify-between">
+                <div>
+                    <!-- Editorial Portrait Header -->
+                    <div class="relative h-56 w-full overflow-hidden bg-obsidian group">
+                        <img id="profile-cover-img" src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=85" alt="Model Editorial" onerror="this.src='https://placehold.co/800x500/131317/93D5FA?text=MODEL+PORTRAIT'" class="w-full h-full object-cover object-center opacity-90 transition-transform duration-500 group-hover:scale-105">
+                        <div class="absolute inset-0 bg-gradient-to-t from-charcoal via-charcoal/40 to-transparent"></div>
+
+                        <!-- Top Controls -->
+                        <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                            <span class="px-3 py-1 rounded-full bg-obsidian/80 backdrop-blur-md border border-skyPastel/40 text-[10px] font-bold uppercase tracking-wider text-skyPastel flex items-center gap-1.5">
+                                <span class="w-1.5 h-1.5 rounded-full bg-skyPastel"></span>
+                                <span id="disp-base">Kyiv / Lisbon</span>
+                            </span>
+                            <div class="flex items-center gap-1.5">
+                                <label class="cursor-pointer px-2.5 py-1 rounded-xl bg-obsidian/80 backdrop-blur-md border border-white/15 hover:border-skyPastel text-[11px] font-semibold text-snowText transition-colors flex items-center gap-1" title="Upload Photo">
+                                    <i data-lucide="camera" class="w-3.5 h-3.5 text-skyPastel"></i>
+                                    <span>Photo</span>
+                                    <input type="file" accept="image/*" onchange="handleAvatarFileUpload(event)" class="hidden">
+                                </label>
+                                <button onclick="toggleInlineProfileEdit()" class="px-3 py-1 rounded-xl bg-skyPastel text-navyInk hover:bg-skyGlow text-[11px] font-bold uppercase tracking-wider transition-colors flex items-center gap-1">
+                                    <i data-lucide="pencil" class="w-3 h-3"></i>
+                                    <span id="inline-profile-btn-text">Edit</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Name -->
+                        <div class="absolute bottom-2.5 left-5 right-5">
+                            <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-skyPastel">Model Book & Representation</p>
+                            <h1 id="disp-name" class="impact-display text-3xl text-snowText leading-tight">YAROSLAVA BRANYTSKA</h1>
+                        </div>
+                    </div>
+
+                    <!-- Pastel Sky Comp Card Strip OR Inline Editor -->
+                    <div class="px-4 pt-3">
+                        <div id="profile-view-card" class="bg-skyCard text-navyInk rounded-2xl p-3.5 border border-skyBorder">
+                            <div class="grid grid-cols-4 gap-2 text-center divide-x divide-skyBorder">
+                                <div>
+                                    <span class="block text-[9px] font-bold uppercase tracking-wider text-navyInk/65">Height</span>
+                                    <span id="disp-height" class="font-bold text-xs">178 cm</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[9px] font-bold uppercase tracking-wider text-navyInk/65">B-W-H</span>
+                                    <span id="disp-bwh" class="font-bold text-xs">82-60-89</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[9px] font-bold uppercase tracking-wider text-navyInk/65">Shoe</span>
+                                    <span id="disp-shoe" class="font-bold text-xs">39 EU</span>
+                                </div>
+                                <div>
+                                    <span class="block text-[9px] font-bold uppercase tracking-wider text-navyInk/65">Eyes/Hair</span>
+                                    <span id="disp-eyeshair" class="font-bold text-xs">Green/Brn</span>
+                                </div>
+                            </div>
+                            <button onclick="copyCompCard()" class="mt-2.5 w-full py-1.5 rounded-xl bg-navyInk hover:bg-burgundy text-snowText text-[11px] font-bold uppercase tracking-wider transition-colors flex items-center justify-center gap-1.5">
+                                <i data-lucide="copy" class="w-3 h-3 text-skyPastel"></i>
+                                <span>Copy Specs</span>
+                            </button>
+                        </div>
+
+                        <!-- Inline Edit Form -->
+                        <form id="profile-inline-form" onsubmit="saveInlineProfile(event)" class="hidden bg-slateDark border border-skyPastel/50 rounded-2xl p-3 space-y-2 text-xs">
+                            <div class="flex items-center justify-between pb-1 border-b border-white/10">
+                                <span class="text-[10px] font-bold uppercase tracking-wider text-skyPastel">Edit Comp Card</span>
+                                <button type="button" onclick="toggleInlineProfileEdit()" class="text-ashGray hover:text-white text-xs">Cancel</button>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="text" id="inl-name" placeholder="Name" class="bg-obsidian border border-white/15 rounded-lg px-2.5 py-1.5 text-snowText focus:border-skyPastel focus:outline-none">
+                                <input type="text" id="inl-base" placeholder="City / Base" class="bg-obsidian border border-white/15 rounded-lg px-2.5 py-1.5 text-snowText focus:border-skyPastel focus:outline-none">
+                            </div>
+                            <div class="grid grid-cols-4 gap-1.5">
+                                <input type="text" id="inl-height" placeholder="Height" class="bg-obsidian border border-white/15 rounded-lg px-2 py-1.5 text-snowText focus:border-skyPastel focus:outline-none">
+                                <input type="text" id="inl-bwh" placeholder="B-W-H" class="bg-obsidian border border-white/15 rounded-lg px-2 py-1.5 text-snowText focus:border-skyPastel focus:outline-none">
+                                <input type="text" id="inl-shoe" placeholder="Shoe" class="bg-obsidian border border-white/15 rounded-lg px-2 py-1.5 text-snowText focus:border-skyPastel focus:outline-none">
+                                <input type="text" id="inl-eyeshair" placeholder="Eyes/Hair" class="bg-obsidian border border-white/15 rounded-lg px-2 py-1.5 text-snowText focus:border-skyPastel focus:outline-none">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <input type="text" id="inl-ig" placeholder="@instagram" class="bg-obsidian border border-white/15 rounded-lg px-2.5 py-1.5 text-snowText focus:border-skyPastel focus:outline-none">
+                                <input type="text" id="inl-cover" placeholder="Avatar URL (optional)" class="bg-obsidian border border-white/15 rounded-lg px-2.5 py-1.5 text-snowText focus:border-skyPastel focus:outline-none">
+                            </div>
+                            <button type="submit" class="w-full py-1.5 rounded-xl bg-skyPastel hover:bg-skyGlow text-navyInk font-bold uppercase tracking-wider text-[11px]">
+                                Save Profile
+                            </button>
+                        </form>
+                    </div>
+
+                    <!-- Agencies List -->
+                    <div class="p-4">
+                        <div class="flex items-center justify-between mb-2.5">
+                            <h2 class="impact-display text-xl text-snowText">Agencies & Countries</h2>
+                            <button onclick="openAgencyModal()" class="px-2.5 py-1 rounded-xl bg-skyPastel/15 hover:bg-skyPastel text-skyPastel hover:text-navyInk border border-skyPastel/30 text-[10px] font-bold uppercase tracking-wider transition-colors flex items-center gap-1">
+                                <i data-lucide="plus" class="w-3 h-3"></i>
+                                <span>Agency</span>
+                            </button>
+                        </div>
+                        <div id="agencies-bento-list" class="space-y-2 max-h-[255px] overflow-y-auto pr-1"></div>
+                    </div>
+                </div>
+
+                <div class="px-4 py-3 border-t border-white/10 flex items-center justify-between text-xs text-ashGray">
+                    <span id="disp-ig" class="font-medium text-snowText">@yaroslava.branytska</span>
+                    <button onclick="openBillingModal()" class="text-skyPastel hover:underline font-semibold flex items-center gap-1">
+                        <i data-lucide="landmark" class="w-3.5 h-3.5"></i>
+                        <span>IBAN Settings</span>
+                    </button>
+                </div>
+            </section>
+
+            <!-- BENTO TILE 2 (5 Cols): JOBS & PAYMENTS LEDGER (Soft Pastel Sky-Blue Card replacing beige) -->
+            <section class="lg:col-span-5 bento-tile bg-skyCard text-navyInk border border-skyBorder p-5 flex flex-col justify-between">
+                <div>
+                    <!-- Header -->
+                    <div class="flex items-start justify-between gap-3 mb-3.5">
+                        <div>
+                            <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-burgundy">Ledger & Schedule</span>
+                            <h2 class="impact-display text-3xl text-navyInk leading-none mt-0.5">Jobs & Payments</h2>
+                        </div>
+                        <button onclick="openJobModal()" class="px-3.5 py-2 rounded-xl bg-burgundy hover:bg-oxblood text-snowText text-xs font-bold uppercase tracking-wider transition-colors flex items-center gap-1.5 shadow-xs">
+                            <i data-lucide="plus" class="w-3.5 h-3.5 text-skyPastel"></i>
+                            <span>Add Job</span>
+                        </button>
+                    </div>
+
+                    <!-- Filter Tabs -->
+                    <div class="flex flex-wrap gap-1.5 mb-3.5 pb-3 border-b border-skyBorder">
+                        <button onclick="filterJobs('ALL')" class="job-filter-pill px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-navyInk text-skyPastel">All</button>
+                        <button onclick="filterJobs('Pending')" class="job-filter-pill px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-skySoft text-navyInk/80 hover:bg-white">Pending</button>
+                        <button onclick="filterJobs('Invoiced')" class="job-filter-pill px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-skySoft text-navyInk/80 hover:bg-white">Invoiced / Proc.</button>
+                        <button onclick="filterJobs('Paid')" class="job-filter-pill px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-skySoft text-navyInk/80 hover:bg-white">Paid</button>
+                    </div>
+
+                    <!-- Jobs Scrollable List -->
+                    <div id="jobs-bento-list" class="space-y-2.5 max-h-[530px] overflow-y-auto pr-1"></div>
+                </div>
+
+                <div class="mt-3 pt-2.5 border-t border-skyBorder flex items-center justify-between text-[11px] text-navyInk/70">
+                    <span>Inline status switch • Click Edit to adjust numbers</span>
+                    <span class="font-bold text-burgundy">UAH ₴ / USD $ / EUR €</span>
+                </div>
+            </section>
+
+            <!-- BENTO COLUMN 3 (3 Cols): STACKED KPI OVERVIEW + EXPECTED PHOTOS BOARD -->
+            <div class="lg:col-span-3 flex flex-col gap-4">
+
+                <!-- Sub-tile 3A: Multi-Currency Payout Overview -->
+                <section class="bento-tile bg-gradient-to-br from-burgundy via-[#470818] to-charcoal border border-skyPastel/35 p-4 text-snowText">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <div class="flex items-center gap-1.5">
+                            <span class="w-2 h-2 rounded-full bg-skyPastel"></span>
+                            <span class="text-[10px] font-bold uppercase tracking-[0.18em] text-skyPastel">Payout Overview</span>
+                        </div>
+                        <select id="base-currency-select" onchange="changeBaseCurrency(this.value)" class="bg-obsidian/80 border border-skyPastel/35 rounded-lg px-2 py-0.5 text-[11px] font-bold text-skyPastel focus:outline-none cursor-pointer">
+                            <option value="EUR">EUR €</option>
+                            <option value="USD">USD $</option>
+                            <option value="UAH">UAH ₴</option>
+                        </select>
+                    </div>
+
+                    <div id="kpi-summary-rows" class="space-y-2"></div>
+                </section>
+
+                <!-- Sub-tile 3B: Expected & Received Photos Board -->
+                <section class="bento-tile bg-charcoal border border-white/10 p-4 flex-1 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-2.5">
+                            <div>
+                                <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-skyPastel">Deliverables</span>
+                                <h2 class="impact-display text-2xl text-snowText leading-none mt-0.5">Photos Board</h2>
+                            </div>
+                            <button onclick="openPhotoTrackerModal()" class="px-2.5 py-1 rounded-xl bg-skyPastel hover:bg-skyGlow text-navyInk text-[10px] font-bold uppercase tracking-wider transition-colors flex items-center gap-1">
+                                <i data-lucide="plus" class="w-3 h-3"></i>
+                                <span>Task</span>
+                            </button>
+                        </div>
+
+                        <div id="photos-tracker-list" class="space-y-2 max-h-[375px] overflow-y-auto pr-1"></div>
+                    </div>
+
+                    <p class="text-[10px] text-ashGray mt-2.5 pt-2 border-t border-white/10">
+                        Paste Drive / WeTransfer URLs directly in each card.
+                    </p>
+                </section>
+
             </div>
-            <button class="btn btn-ghost-sky" style="width:100%; justify-content:center; padding:6px;" onclick="copyCompCard(this)">
-              Copy Comp Card for Casting
+        </div>
+
+        <!-- BOTTOM FULL-WIDTH BENTO CARD: CURATED PORTFOLIO GALLERY -->
+        <section class="bento-tile bg-charcoal border border-white/10 p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-3">
+                    <span class="w-1.5 h-8 rounded-full bg-gradient-to-b from-skyPastel to-oxblood"></span>
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-skyPastel">Tearsheets & Polaroids</span>
+                        <h2 class="impact-display text-2xl sm:text-3xl text-snowText leading-none mt-0.5">Curated Portfolio</h2>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-1.5">
+                    <button onclick="filterPortfolio('ALL')" class="port-pill px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-skyPastel text-navyInk">All</button>
+                    <button onclick="filterPortfolio('Editorial')" class="port-pill px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-obsidian border border-white/10 text-ashGray hover:text-snowText">Editorial</button>
+                    <button onclick="filterPortfolio('Runway')" class="port-pill px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-obsidian border border-white/10 text-ashGray hover:text-snowText">Runway</button>
+                    <button onclick="filterPortfolio('Commercial')" class="port-pill px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-obsidian border border-white/10 text-ashGray hover:text-snowText">Commercial</button>
+                    <button onclick="filterPortfolio('Beauty')" class="port-pill px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-obsidian border border-white/10 text-ashGray hover:text-snowText">Beauty</button>
+
+                    <button onclick="openPortfolioModal()" class="ml-1 px-3.5 py-1 rounded-full bg-burgundy hover:bg-oxblood border border-skyPastel/40 text-snowText text-[11px] font-bold uppercase tracking-wider transition-colors flex items-center gap-1.5">
+                        <i data-lucide="image-plus" class="w-3.5 h-3.5 text-skyPastel"></i>
+                        <span>+ Add Photo</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bento Asymmetric Editorial Photo Grid -->
+            <div id="portfolio-bento-grid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-3.5"></div>
+        </section>
+
+        <!-- OPTIONAL BOTTOM MODULE: SCHENGEN ZONE STAY TRACKER (OFF BY DEFAULT) -->
+        <section id="schengen-bento-section" class="hidden bento-tile bg-skyCard text-navyInk border border-skyBorder p-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3.5 border-b border-skyBorder">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-burgundy text-skyPastel flex items-center justify-center">
+                        <i data-lucide="plane" class="w-4 h-4"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-bold uppercase tracking-[0.2em] text-burgundy">Optional Travel Compliance</span>
+                        <h2 class="impact-display text-2xl text-navyInk leading-none">Schengen Zone Stay Tracker (90/180 Rule)</h2>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2.5">
+                    <span id="schengen-remaining-pill" class="px-3 py-1 rounded-full bg-navyInk text-skyPastel text-xs font-bold uppercase tracking-wider">
+                        62 Days Remaining
+                    </span>
+                    <button onclick="toggleSchengenModule()" class="px-3 py-1 rounded-xl border border-skyBorder bg-skySoft hover:bg-white text-xs font-bold uppercase text-navyInk">
+                        Hide
+                    </button>
+                </div>
+            </div>
+
+            <div class="mt-3.5 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                <div class="lg:col-span-6">
+                    <div class="w-full bg-skySoft h-3 rounded-full overflow-hidden border border-skyBorder mb-2">
+                        <div id="schengen-progress-bar" class="bg-gradient-to-r from-burgundy to-navyInk h-full transition-all duration-500" style="width: 31%"></div>
+                    </div>
+                    <div class="flex justify-between text-xs font-semibold text-navyInk/75 mb-2.5">
+                        <span>Used in rolling 180 days: <strong id="schengen-used-days" class="text-navyInk">28 days</strong></span>
+                        <span>Limit: <strong class="text-navyInk">90 days</strong></span>
+                    </div>
+                    <div id="schengen-trips-chips" class="flex flex-wrap gap-2"></div>
+                </div>
+
+                <form onsubmit="addSchengenTrip(event)" class="lg:col-span-6 grid grid-cols-1 sm:grid-cols-4 gap-2 bg-skySoft p-2.5 rounded-2xl border border-skyBorder">
+                    <input type="text" id="trip-country-input" required placeholder="Country (e.g. Portugal)" class="bg-white border border-skyBorder rounded-xl px-3 py-1.5 text-xs text-navyInk focus:outline-none focus:border-burgundy">
+                    <input type="date" id="trip-entry-input" required title="Entry Date" class="bg-white border border-skyBorder rounded-xl px-2.5 py-1.5 text-xs text-navyInk focus:outline-none focus:border-burgundy">
+                    <input type="date" id="trip-exit-input" required title="Exit Date" class="bg-white border border-skyBorder rounded-xl px-2.5 py-1.5 text-xs text-navyInk focus:outline-none focus:border-burgundy">
+                    <button type="submit" class="px-3.5 py-1.5 rounded-xl bg-burgundy hover:bg-oxblood text-snowText text-xs font-bold uppercase">
+                        + Trip
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Laconic Footer -->
+        <footer class="pt-1 flex flex-wrap items-center justify-between gap-3 text-xs text-ashGray">
+            <button onclick="toggleSchengenModule()" class="px-3 py-1.5 rounded-xl border border-white/10 bg-charcoal hover:border-skyPastel/50 text-snowText font-semibold flex items-center gap-2 transition-colors">
+                <i data-lucide="plane" class="w-3.5 h-3.5 text-skyPastel"></i>
+                <span id="footer-schengen-label">Enable Schengen 90/180 Tracker</span>
             </button>
-          </div>
+            <button onclick="resetDemoData()" class="text-ashGray hover:text-skyPastel underline">
+                Reset Sample Data
+            </button>
+        </footer>
 
-          <!-- AGENCIES -->
-          <div class="card-header" style="margin-top:8px; margin-bottom:8px;">
-            <span style="font-size:0.76rem; font-weight:700; text-transform:uppercase; color:var(--sky-accent); letter-spacing:0.05em;">Mother & Partner Agencies</span>
-            <button class="btn btn-ghost-dark" style="padding:4px 8px; font-size:0.7rem;" onclick="openModal('agency-modal')">+ Agency</button>
-          </div>
-          <div class="agency-list" id="agency-list"></div>
-        </section>
-      </div>
-
-      <!-- CENTER COLUMN: PASTEL SKY JOBS & PAYMENTS -->
-      <div class="col-stack">
-        <section class="card card-sky">
-          <div class="card-header">
-            <div>
-              <h2 class="card-title">Bookings & Payments</h2>
-              <p style="font-size:0.75rem; color:var(--ink-dark-muted);">Track Pending, Invoiced, Processing & Paid jobs in UAH, USD, EUR</p>
-            </div>
-            <span class="tag-pill tag-dark-sky" id="jobs-count">0 Jobs</span>
-          </div>
-
-          <div class="filter-row" id="job-filters">
-            <button class="chip active" onclick="setJobFilter('ALL', this)">All</button>
-            <button class="chip" onclick="setJobFilter('Pending', this)">Pending</button>
-            <button class="chip" onclick="setJobFilter('Invoiced', this)">Invoiced</button>
-            <button class="chip" onclick="setJobFilter('Processing', this)">Processing</button>
-            <button class="chip" onclick="setJobFilter('Paid', this)">Paid</button>
-            <button class="chip" onclick="setJobFilter('Overdue', this)">Overdue</button>
-          </div>
-
-          <div class="job-list" id="job-list"></div>
-        </section>
-      </div>
-
-      <!-- RIGHT COLUMN: BURGUNDY PAYOUTS & DARK PHOTOS TRACKER -->
-      <div class="col-stack col-right">
-        <section class="card card-burgundy">
-          <div class="card-header">
-            <h2 class="card-title">Payout Overview</h2>
-            <div style="display:flex; gap:4px;">
-              <button class="chip" style="padding:3px 8px;" onclick="setBaseCurrency('EUR')">EUR</button>
-              <button class="chip" style="padding:3px 8px;" onclick="setBaseCurrency('USD')">USD</button>
-              <button class="chip" style="padding:3px 8px;" onclick="setBaseCurrency('UAH')">UAH</button>
-            </div>
-          </div>
-
-          <div class="kpi-grid">
-            <div class="kpi-box">
-              <div class="kpi-label">Awaiting / Invoiced</div>
-              <div class="kpi-val sky" id="kpi-awaiting">€0</div>
-            </div>
-            <div class="kpi-box">
-              <div class="kpi-label">Paid (Net)</div>
-              <div class="kpi-val" id="kpi-paid">€0</div>
-            </div>
-            <div class="kpi-box">
-              <div class="kpi-label">In Processing</div>
-              <div class="kpi-val" id="kpi-processing">€0</div>
-            </div>
-            <div class="kpi-box">
-              <div class="kpi-label">Overdue</div>
-              <div class="kpi-val" style="color:#FCA5A5;" id="kpi-overdue">€0</div>
-            </div>
-          </div>
-        </section>
-
-        <section class="card card-dark">
-          <div class="card-header">
-            <h2 class="card-title">Photos Tracker</h2>
-            <span class="tag-pill tag-sky">Deliverables</span>
-          </div>
-          <div id="photos-tracker-list"></div>
-        </section>
-      </div>
     </main>
 
-    <!-- PORTFOLIO BENTO -->
-    <section class="card card-dark">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title">Curated Portfolio</h2>
-          <p style="font-size:0.75rem; color:var(--ink-muted);">Selected editorial, runway & commercial tearsheets</p>
-        </div>
-        <button class="btn btn-sky" onclick="openModal('photo-modal')">+ Upload / Link Shot</button>
-      </div>
-      <div class="portfolio-grid" id="portfolio-grid"></div>
-    </section>
+    <!-- ==================== MODALS ==================== -->
 
-    <!-- OPTIONAL SCHENGEN 90/180 TRACKER (HIDDEN BY DEFAULT) -->
-    <section class="card card-dark" id="schengen-section" style="display:none;">
-      <div class="card-header">
-        <div>
-          <h2 class="card-title">Schengen Zone Stay Tracker (90/180 Rule)</h2>
-          <p style="font-size:0.75rem; color:var(--ink-muted);">Optional travel compliance counter for European contracts</p>
-        </div>
-        <div style="display:flex; gap:8px; align-items:center;">
-          <input type="number" id="schengen-days-input" class="dark-input" style="width:90px;" min="0" max="90" onchange="updateSchengenDays(this.value)" />
-          <button class="btn btn-ghost-dark" onclick="toggleSchengen()">Hide</button>
-        </div>
-      </div>
-      <div style="display:flex; justify-content:space-between; font-size:0.82rem; font-weight:600;">
-        <span id="schengen-used-label">Used: 34 / 90 days</span>
-        <span style="color:var(--sky-accent);" id="schengen-left-label">56 days remaining</span>
-      </div>
-      <div class="schengen-bar">
-        <div class="schengen-fill" id="schengen-fill" style="width:38%;"></div>
-      </div>
-    </section>
-  </div>
+    <!-- 1. Add / Edit Job & Payment Modal -->
+    <div id="job-modal" class="fixed inset-0 bg-black/80 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-charcoal border border-skyPastel/40 rounded-3xl max-w-xl w-full p-6 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+                <h3 id="job-modal-title" class="impact-display text-2xl text-snowText">Add Job & Payment</h3>
+                <button onclick="closeModal('job-modal')" class="text-ashGray hover:text-snowText"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form id="job-form" onsubmit="saveJob(event)" class="space-y-3 text-xs">
+                <input type="hidden" id="job-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold uppercase text-[10px] text-skyPastel mb-1">Client / Brand *</label>
+                        <input type="text" id="job-client" required placeholder="e.g. Vogue Portugal" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-snowText focus:border-skyPastel focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold uppercase text-[10px] text-skyPastel mb-1">Agency / Payer *</label>
+                        <input type="text" id="job-payer" required placeholder="e.g. Best Models Lda" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-snowText focus:border-skyPastel focus:outline-none">
+                    </div>
+                </div>
 
-  <!-- MODAL: ADD BOOKING -->
-  <div class="modal-backdrop" id="job-modal">
-    <div class="modal-box">
-      <div class="card-header">
-        <h3 class="card-title">New Shoot / Booking</h3>
-        <button class="btn btn-ghost-dark" onclick="closeModal('job-modal')">✕</button>
-      </div>
-      <form onsubmit="addJob(event)" class="form-grid">
-        <div class="field form-full">
-          <label>Client / Brand / Campaign</label>
-          <input type="text" id="j-client" placeholder="e.g. Vogue Portugal Editorial" required />
+                <div class="grid grid-cols-3 gap-3">
+                    <div>
+                        <label class="block font-bold uppercase text-[10px] text-ashGray mb-1">Shoot Date *</label>
+                        <input type="date" id="job-date" required class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-snowText focus:border-skyPastel focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold uppercase text-[10px] text-ashGray mb-1">Call Time</label>
+                        <input type="time" id="job-time" value="09:00" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-snowText focus:border-skyPastel focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold uppercase text-[10px] text-ashGray mb-1">Job Type</label>
+                        <select id="job-type" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-snowText focus:border-skyPastel focus:outline-none">
+                            <option value="Editorial">Editorial</option>
+                            <option value="Commercial">Commercial</option>
+                            <option value="Runway">Runway</option>
+                            <option value="Lookbook">Lookbook</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block font-bold uppercase text-[10px] text-ashGray mb-1">Location (for Apple Calendar)</label>
+                    <input type="text" id="job-location" placeholder="e.g. Rua da Boavista, Porto" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-snowText focus:border-skyPastel focus:outline-none">
+                </div>
+
+                <div class="grid grid-cols-3 gap-3 pt-1">
+                    <div>
+                        <label class="block font-bold uppercase text-[10px] text-skyPastel mb-1">Currency *</label>
+                        <select id="job-currency" oninput="updateModalNetPreview()" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 font-bold text-skyPastel focus:border-skyPastel focus:outline-none">
+                            <option value="EUR">EUR (€)</option>
+                            <option value="USD">USD ($)</option>
+                            <option value="UAH">UAH (₴)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold uppercase text-[10px] text-skyPastel mb-1">Gross Amount *</label>
+                        <input type="number" step="0.01" id="job-gross" oninput="updateModalNetPreview()" required placeholder="800" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-snowText focus:border-skyPastel focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold uppercase text-[10px] text-skyPastel mb-1">Agency Fee %</label>
+                        <input type="number" min="0" max="100" id="job-comm" oninput="updateModalNetPreview()" value="20" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-snowText focus:border-skyPastel focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="bg-obsidian/90 border border-skyPastel/30 rounded-xl px-3.5 py-2 flex items-center justify-between">
+                    <span class="text-[11px] text-ashGray">Net Payout:</span>
+                    <span id="modal-net-preview" class="impact-display text-lg text-skyPastel">€0</span>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold uppercase text-[10px] text-ashGray mb-1">Payment Status *</label>
+                        <select id="job-status" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-snowText focus:border-skyPastel focus:outline-none">
+                            <option value="Pending">Pending (Очікую)</option>
+                            <option value="Invoiced">Invoiced (Виставлено інвойс)</option>
+                            <option value="Processing">Processing (В обробці)</option>
+                            <option value="Paid">Paid (Отримано)</option>
+                            <option value="Overdue">Overdue (Прострочено)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold uppercase text-[10px] text-ashGray mb-1">Photo Delivery Status</label>
+                        <select id="job-photo-status" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-snowText focus:border-skyPastel focus:outline-none">
+                            <option value="Waiting for Previews">Waiting for Previews</option>
+                            <option value="Selection">Selection</option>
+                            <option value="Retouching">Retouching</option>
+                            <option value="Delivered">Delivered</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold uppercase text-[10px] text-ashGray mb-1">Drive / WeTransfer Link</label>
+                        <input type="url" id="job-drive-link" placeholder="https://wetransfer.com/..." class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-snowText focus:border-skyPastel focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold uppercase text-[10px] text-ashGray mb-1">Notes / Team @ig</label>
+                        <input type="text" id="job-notes" placeholder="e.g. Net-30 terms, @photographer" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-snowText focus:border-skyPastel focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="pt-3 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('job-modal')" class="px-4 py-2 rounded-xl border border-white/15 bg-obsidian text-snowText font-bold uppercase">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-burgundy hover:bg-oxblood border border-skyPastel/40 text-snowText font-bold uppercase">Save Entry</button>
+                </div>
+            </form>
         </div>
-        <div class="field">
-          <label>Agency / Payer</label>
-          <input type="text" id="j-agency" placeholder="e.g. Best Models Lisbon" required />
-        </div>
-        <div class="field">
-          <label>Shoot Date</label>
-          <input type="date" id="j-date" required />
-        </div>
-        <div class="field">
-          <label>Gross Fee</label>
-          <input type="number" id="j-gross" placeholder="800" required />
-        </div>
-        <div class="field">
-          <label>Currency</label>
-          <select id="j-currency">
-            <option value="EUR">EUR (€)</option>
-            <option value="USD">USD ($)</option>
-            <option value="UAH">UAH (₴)</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Agency Commission (%)</label>
-          <input type="number" id="j-comm" value="20" min="0" max="60" />
-        </div>
-        <div class="field">
-          <label>Payment Status</label>
-          <select id="j-pay-status">
-            <option value="Pending">Pending</option>
-            <option value="Invoiced">Invoiced</option>
-            <option value="Processing">Processing</option>
-            <option value="Paid">Paid</option>
-            <option value="Overdue">Overdue</option>
-          </select>
-        </div>
-        <div class="field form-full">
-          <label>Location / Call Time (for Apple Calendar .ics)</label>
-          <input type="text" id="j-location" placeholder="Lisbon Studio 4 • Call 09:00" />
-        </div>
-        <div class="form-full" style="margin-top:6px;">
-          <button type="submit" class="btn btn-sky" style="width:100%; justify-content:center;">Save & Sync Booking</button>
-        </div>
-      </form>
     </div>
-  </div>
 
-  <!-- MODAL: ADD AGENCY -->
-  <div class="modal-backdrop" id="agency-modal">
-    <div class="modal-box">
-      <div class="card-header">
-        <h3 class="card-title">Add Agency</h3>
-        <button class="btn btn-ghost-dark" onclick="closeModal('agency-modal')">✕</button>
-      </div>
-      <form onsubmit="addAgency(event)" class="form-grid">
-        <div class="field form-full">
-          <label>Agency Name</label>
-          <input type="text" id="a-name" placeholder="e.g. Best Models Lda" required />
+    <!-- 2. Add Agency Modal -->
+    <div id="agency-modal" class="fixed inset-0 bg-black/80 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-charcoal border border-skyPastel/40 rounded-3xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+                <h3 class="impact-display text-2xl text-snowText">Add Modeling Agency</h3>
+                <button onclick="closeModal('agency-modal')" class="text-ashGray hover:text-snowText"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveAgency(event)" class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-bold uppercase text-[10px] text-skyPastel mb-1">Agency Name *</label>
+                    <input type="text" id="ag-name" required placeholder="e.g. Best Models Lda" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-snowText focus:border-skyPastel focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold uppercase text-[10px] text-ashGray mb-1">Country / City *</label>
+                        <input type="text" id="ag-country" required placeholder="e.g. Portugal • Porto" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-snowText focus:border-skyPastel focus:outline-none">
+                    </div>
+                    <div>
+                        <label class="block font-bold uppercase text-[10px] text-ashGray mb-1">Status</label>
+                        <select id="ag-status" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-snowText focus:border-skyPastel focus:outline-none">
+                            <option value="Active">Active</option>
+                            <option value="On Stay">On Stay</option>
+                            <option value="Direct">Direct</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold uppercase text-[10px] text-ashGray mb-1">Contract Type</label>
+                        <select id="ag-role" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-snowText">
+                            <option value="Mother Agency">Mother Agency</option>
+                            <option value="Host / Placement">Host / Placement</option>
+                            <option value="Direct">Direct</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold uppercase text-[10px] text-ashGray mb-1">Commission %</label>
+                        <input type="number" id="ag-comm" value="20" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-snowText">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-bold uppercase text-[10px] text-ashGray mb-1">Booker / Contact</label>
+                    <input type="text" id="ag-booker" placeholder="Booker name / email / Instagram" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-snowText">
+                </div>
+                <div class="pt-3 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('agency-modal')" class="px-4 py-2 rounded-xl border border-white/15 bg-obsidian text-snowText font-bold uppercase">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-skyPastel text-navyInk font-bold uppercase">Save Agency</button>
+                </div>
+            </form>
         </div>
-        <div class="field">
-          <label>Country & City</label>
-          <input type="text" id="a-loc" placeholder="Portugal, Porto / Lisbon" required />
-        </div>
-        <div class="field">
-          <label>Role</label>
-          <select id="a-role">
-            <option value="Mother Agency">Mother Agency</option>
-            <option value="Direct Booking">Direct Booking</option>
-            <option value="Placement">Placement</option>
-          </select>
-        </div>
-        <div class="field form-full">
-          <label>Booker Contact / Instagram</label>
-          <input type="text" id="a-contact" placeholder="@booker_handle or email" />
-        </div>
-        <div class="form-full" style="margin-top:6px;">
-          <button type="submit" class="btn btn-sky" style="width:100%; justify-content:center;">Save Agency</button>
-        </div>
-      </form>
     </div>
-  </div>
 
-  <!-- MODAL: ADD PORTFOLIO PHOTO -->
-  <div class="modal-backdrop" id="photo-modal">
-    <div class="modal-box">
-      <div class="card-header">
-        <h3 class="card-title">Add Portfolio Shot</h3>
-        <button class="btn btn-ghost-dark" onclick="closeModal('photo-modal')">✕</button>
-      </div>
-      <form onsubmit="addPortfolioShot(event)" class="form-grid">
-        <div class="field form-full">
-          <label>Project / Editorial Title</label>
-          <input type="text" id="p-title" placeholder="e.g. Lisboa Autumn Editorial" required />
+    <!-- 3. Add Photo Task Modal -->
+    <div id="photo-tracker-modal" class="fixed inset-0 bg-black/80 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-charcoal border border-skyPastel/40 rounded-3xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+                <h3 class="impact-display text-2xl text-snowText">Add Photo Task</h3>
+                <button onclick="closeModal('photo-tracker-modal')" class="text-ashGray hover:text-snowText"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="savePhotoTracker(event)" class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-bold uppercase text-[10px] text-skyPastel mb-1">Shoot Title *</label>
+                    <input type="text" id="pt-title" required placeholder="e.g. Porto Noir Test Shoot" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-snowText focus:border-skyPastel focus:outline-none">
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold uppercase text-[10px] text-ashGray mb-1">Status</label>
+                        <select id="pt-status" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-snowText">
+                            <option value="Waiting for Previews">Waiting for Previews</option>
+                            <option value="Selection">Selection</option>
+                            <option value="Retouching">Retouching</option>
+                            <option value="Delivered">Delivered</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold uppercase text-[10px] text-ashGray mb-1">Photographer @ig</label>
+                        <input type="text" id="pt-photo" placeholder="@photographer" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-snowText">
+                    </div>
+                </div>
+                <div>
+                    <label class="block font-bold uppercase text-[10px] text-ashGray mb-1">Drive / WeTransfer Link</label>
+                    <input type="url" id="pt-link" placeholder="https://wetransfer.com/..." class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-snowText">
+                </div>
+                <div class="flex items-center gap-2">
+                    <input type="checkbox" id="pt-expiring" class="accent-skyPastel">
+                    <label for="pt-expiring" class="text-ashGray">Mark link as expiring soon (WeTransfer)</label>
+                </div>
+                <div class="pt-3 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('photo-tracker-modal')" class="px-4 py-2 rounded-xl border border-white/15 bg-obsidian text-snowText font-bold uppercase">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-skyPastel text-navyInk font-bold uppercase">Add Task</button>
+                </div>
+            </form>
         </div>
-        <div class="field">
-          <label>Category</label>
-          <select id="p-cat">
-            <option value="Editorial">Editorial</option>
-            <option value="Runway">Runway</option>
-            <option value="Commercial">Commercial</option>
-            <option value="Digitals">Digitals / Snaps</option>
-          </select>
-        </div>
-        <div class="field">
-          <label>Upload from Device</label>
-          <input type="file" id="p-file" accept="image/*" />
-        </div>
-        <div class="field form-full">
-          <label>Or Paste Direct Image URL (.jpg / .png)</label>
-          <input type="url" id="p-url" placeholder="https://raw.githubusercontent.com/..." />
-        </div>
-        <div class="form-full" style="margin-top:6px;">
-          <button type="submit" class="btn btn-sky" style="width:100%; justify-content:center;">Add to Portfolio</button>
-        </div>
-      </form>
     </div>
-  </div>
 
-  <!-- MODAL: EDIT PROFILE -->
-  <div class="modal-backdrop" id="profile-modal">
-    <div class="modal-box">
-      <div class="card-header">
-        <h3 class="card-title">Edit Profile & Comp Card</h3>
-        <button class="btn btn-ghost-dark" onclick="closeModal('profile-modal')">✕</button>
-      </div>
-      <form onsubmit="saveProfile(event)" class="form-grid">
-        <div class="field form-full">
-          <label>Full Name</label>
-          <input type="text" id="ep-name" required />
+    <!-- 4. Add Portfolio Photo Modal (File Upload OR URL) -->
+    <div id="portfolio-modal" class="fixed inset-0 bg-black/80 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-charcoal border border-skyPastel/40 rounded-3xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+                <h3 class="impact-display text-2xl text-snowText">Add Photo to Portfolio</h3>
+                <button onclick="closeModal('portfolio-modal')" class="text-ashGray hover:text-snowText"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="savePortfolioPhoto(event)" class="space-y-3.5 text-xs">
+                <div class="bg-obsidian border border-dashed border-skyPastel/50 rounded-2xl p-4 text-center">
+                    <label class="cursor-pointer flex flex-col items-center gap-1.5">
+                        <i data-lucide="upload-cloud" class="w-6 h-6 text-skyPastel"></i>
+                        <span class="font-bold text-snowText">Upload Photo from MacBook / iPhone</span>
+                        <span class="text-[10px] text-ashGray">Auto-compressed for cloud sync</span>
+                        <input type="file" id="port-file" accept="image/*" onchange="handlePortfolioFileSelect(event)" class="hidden">
+                    </label>
+                    <p id="port-file-status" class="text-[11px] font-semibold text-skyPastel mt-2 hidden"></p>
+                </div>
+
+                <div class="text-center text-[10px] uppercase font-bold text-ashGray">— OR PASTE IMAGE URL —</div>
+
+                <div>
+                    <input type="url" id="port-url" placeholder="https://images.unsplash.com/..." class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-snowText focus:border-skyPastel focus:outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold uppercase text-[10px] text-ashGray mb-1">Category</label>
+                        <select id="port-cat" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-snowText">
+                            <option value="Editorial">Editorial</option>
+                            <option value="Runway">Runway</option>
+                            <option value="Commercial">Commercial</option>
+                            <option value="Beauty">Beauty</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold uppercase text-[10px] text-ashGray mb-1">Client / Title *</label>
+                        <input type="text" id="port-caption" required placeholder="Vogue Portugal" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-snowText focus:border-skyPastel focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="pt-3 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('portfolio-modal')" class="px-4 py-2 rounded-xl border border-white/15 bg-obsidian text-snowText font-bold uppercase">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-burgundy hover:bg-oxblood border border-skyPastel/40 text-snowText font-bold uppercase">Add to Book</button>
+                </div>
+            </form>
         </div>
-        <div class="field form-full">
-          <label>Base Cities & Handle</label>
-          <input type="text" id="ep-base" required />
-        </div>
-        <div class="field">
-          <label>Height</label>
-          <input type="text" id="ep-height" required />
-        </div>
-        <div class="field">
-          <label>Bust - Waist - Hips</label>
-          <input type="text" id="ep-bwh" required />
-        </div>
-        <div class="field form-full">
-          <label>Shoes & Hair / Eyes</label>
-          <input type="text" id="ep-shoe" required />
-        </div>
-        <div class="form-full" style="margin-top:6px;">
-          <button type="submit" class="btn btn-sky" style="width:100%; justify-content:center;">Save Profile</button>
-        </div>
-      </form>
     </div>
-  </div>
 
-  <div id="print-area" style="display:none;"></div>
+    <!-- 5. Billing IBAN Requisites Modal -->
+    <div id="billing-modal" class="fixed inset-0 bg-black/80 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-charcoal border border-skyPastel/40 rounded-3xl max-w-md w-full p-6 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-white/10 pb-3 mb-4">
+                <h3 class="impact-display text-2xl text-snowText">Invoice Requisites</h3>
+                <button onclick="closeModal('billing-modal')" class="text-ashGray hover:text-snowText"><i data-lucide="x" class="w-5 h-5"></i></button>
+            </div>
+            <form onsubmit="saveBilling(event)" class="space-y-3 text-xs">
+                <div>
+                    <label class="block font-bold uppercase text-[10px] text-skyPastel mb-1">Legal Name / FOP</label>
+                    <input type="text" id="bill-name" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-snowText">
+                </div>
+                <div>
+                    <label class="block font-bold uppercase text-[10px] text-ashGray mb-1">Tax ID / NIF / ІПН</label>
+                    <input type="text" id="bill-tax" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-snowText">
+                </div>
+                <div>
+                    <label class="block font-bold uppercase text-[10px] text-ashGray mb-1">IBAN / SWIFT / Bank Details</label>
+                    <textarea id="bill-iban" rows="3" class="w-full bg-obsidian border border-white/15 rounded-xl px-3 py-2 text-snowText"></textarea>
+                </div>
+                <div class="pt-3 flex justify-end gap-2">
+                    <button type="button" onclick="closeModal('billing-modal')" class="px-4 py-2 rounded-xl border border-white/15 bg-obsidian text-snowText font-bold uppercase">Cancel</button>
+                    <button type="submit" class="px-5 py-2 rounded-xl bg-skyPastel text-navyInk font-bold uppercase">Save</button>
+                </div>
+            </form>
+        </div>
+    </div>
 
-  <!-- FIREBASE REAL-TIME SYNC ENGINE -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+    <!-- 6. Printable PDF Invoice Modal -->
+    <div id="invoice-modal" class="fixed inset-0 bg-black/85 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white text-black rounded-3xl max-w-xl w-full p-8 shadow-2xl max-h-[92vh] overflow-y-auto">
+            <div id="invoice-printable-area" class="space-y-5 text-black">
+                <div class="flex justify-between items-start border-b-2 border-black pb-4">
+                    <div>
+                        <h2 class="impact-display text-4xl text-black">INVOICE</h2>
+                        <p id="inv-num" class="text-xs font-bold text-neutral-600 mt-1">INV-2026-001</p>
+                    </div>
+                    <div class="text-right text-xs">
+                        <p id="inv-sender" class="font-bold text-sm uppercase">Yaroslava Branytska</p>
+                        <p id="inv-tax" class="text-neutral-600">Tax ID</p>
+                    </div>
+                </div>
+                <div class="flex justify-between text-xs">
+                    <div>
+                        <p class="uppercase font-bold text-neutral-500">Bill To</p>
+                        <p id="inv-payer" class="font-bold text-sm mt-0.5">Agency</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="uppercase font-bold text-neutral-500">Date</p>
+                        <p id="inv-date" class="font-bold mt-0.5">2026-12-03</p>
+                    </div>
+                </div>
+                <table class="w-full text-left border-collapse text-xs my-4">
+                    <thead>
+                        <tr class="border-y-2 border-black">
+                            <th class="py-2.5 font-bold uppercase">Service</th>
+                            <th class="py-2.5 font-bold uppercase text-right">Gross</th>
+                            <th class="py-2.5 font-bold uppercase text-right">Agency %</th>
+                            <th class="py-2.5 font-bold uppercase text-right">Net Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr class="border-b border-neutral-300">
+                            <td id="inv-desc" class="py-3 font-bold">Modeling Shoot</td>
+                            <td id="inv-gross" class="py-3 text-right">€0</td>
+                            <td id="inv-comm" class="py-3 text-right">20%</td>
+                            <td id="inv-net" class="py-3 text-right font-bold text-sm">€0</td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div class="bg-neutral-100 p-4 rounded-xl border border-neutral-300 text-xs">
+                    <p class="uppercase font-bold text-neutral-600 mb-1">Bank & IBAN Details</p>
+                    <pre id="inv-iban" class="font-sans whitespace-pre-wrap text-black"></pre>
+                </div>
+            </div>
+            <div class="no-print mt-6 pt-4 border-t border-neutral-200 flex justify-end gap-2">
+                <button onclick="closeModal('invoice-modal')" class="px-4 py-2 rounded-xl border border-black text-black text-xs font-bold uppercase">Close</button>
+                <button onclick="window.print()" class="px-5 py-2 rounded-xl bg-burgundy text-white text-xs font-bold uppercase flex items-center gap-1.5">
+                    <i data-lucide="printer" class="w-4 h-4"></i>
+                    <span>Print / Save PDF</span>
+                </button>
+            </div>
+        </div>
+    </div>
 
-    const firebaseConfig = {
-      apiKey: "AIzaSyCpGeV_tcxY12BLLuKR3y13L7s3ryrrDlo",
-      authDomain: "modelops-sync.firebaseapp.com",
-      projectId: "modelops-sync",
-      storageBucket: "modelops-sync.firebasestorage.app",
-      messagingSenderId: "183766773866",
-      appId: "1:183766773866:web:c80fcaddd1921b4b9a5a13"
-    };
+    <!-- ==================== APPLICATION SCRIPT + FIREBASE REAL-TIME SYNC ==================== -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
+        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
 
-    const app = initializeApp(firebaseConfig);
-    const db = getFirestore(app);
-    const stateDocRef = doc(db, "modelops_data", "yaroslava_main");
-
-    const FX_TO_EUR = { EUR: 1, USD: 0.92, UAH: 0.023 };
-    const CURRENCY_SYM = { EUR: "€", USD: "$", UAH: "₴" };
-
-    const defaultState = {
-      baseCurrency: "EUR",
-      showSchengen: false,
-      schengenDays: 34,
-      profile: {
-        name: "Yaroslava Branytska",
-        base: "Kyiv / Lisbon • @yaroslavabranytska",
-        height: "178 cm",
-        bwh: "82-60-89",
-        shoe: "39 EU • Brown",
-        avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=400&q=80"
-      },
-      agencies: [
-        { id: "a1", name: "Best Models Lda", loc: "Portugal • Porto / Lisbon", role: "Placement", contact: "@bestmodelsagency" },
-        { id: "a2", name: "Kyiv Mother Management", loc: "Ukraine • Kyiv", role: "Mother Agency", contact: "Direct Booker" }
-      ],
-      jobs: [
-        {
-          id: "j1",
-          client: "Lisbon Resort Lookbook",
-          agency: "Best Models Lda",
-          date: "2026-11-18",
-          gross: 950,
-          currency: "EUR",
-          comm: 20,
-          payStatus: "Invoiced",
-          photoStatus: "Retouching",
-          driveLink: "",
-          location: "Lisbon Studio Alfama • 09:30"
-        },
-        {
-          id: "j2",
-          client: "Kyiv Concept Capsule",
-          agency: "Direct Booking",
-          date: "2026-11-28",
-          gross: 18000,
-          currency: "UAH",
-          comm: 0,
-          payStatus: "Paid",
-          photoStatus: "Delivered",
-          driveLink: "https://drive.google.com",
-          location: "Kyiv Podil Loft • 11:00"
-        },
-        {
-          id: "j3",
-          client: "Porto Editorial Story",
-          agency: "Best Models Lda",
-          date: "2026-12-02",
-          gross: 600,
-          currency: "EUR",
-          comm: 20,
-          payStatus: "Pending",
-          photoStatus: "Waiting Previews",
-          driveLink: "",
-          location: "Porto Foz • 08:30"
-        }
-      ],
-      portfolio: [
-        { id: "p1", title: "Porto Atlantic Light", cat: "Editorial", url: "https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=600&q=80" },
-        { id: "p2", title: "Monochrome Tailoring", cat: "Commercial", url: "https://images.unsplash.com/photo-1529139574466-a303027c1d8b?auto=format&fit=crop&w=600&q=80" },
-        { id: "p3", title: "Lisbon Runway SS", cat: "Runway", url: "https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=600&q=80" }
-      ]
-    };
-
-    let state = JSON.parse(localStorage.getItem("modelops_bento_v1")) || defaultState;
-    let currentFilter = "ALL";
-    let isRemoteUpdate = false;
-
-    function setSyncUI(status, isOk) {
-      document.getElementById("sync-label").textContent = status;
-      const dot = document.getElementById("sync-dot");
-      dot.style.background = isOk ? "var(--status-green)" : "var(--status-amber)";
-      dot.style.boxShadow = isOk ? "0 0 8px var(--status-green)" : "0 0 8px var(--status-amber)";
-    }
-
-    async function persistState() {
-      localStorage.setItem("modelops_bento_v1", JSON.stringify(state));
-      renderAll();
-      if (!isRemoteUpdate) {
-        try {
-          setSyncUI("Syncing...", false);
-          await setDoc(stateDocRef, state);
-          setSyncUI("Cloud Synced", true);
-        } catch (err) {
-          console.error("Firestore write error:", err);
-          setSyncUI("Local Only (Check Firestore Rules)", false);
-        }
-      }
-    }
-
-    // Real-time listener across MacBook & iPhone
-    onSnapshot(stateDocRef, (snap) => {
-      if (snap.exists()) {
-        isRemoteUpdate = true;
-        state = { ...defaultState, ...snap.data() };
-        localStorage.setItem("modelops_bento_v1", JSON.stringify(state));
-        renderAll();
-        setSyncUI("Cloud Synced", true);
-        isRemoteUpdate = false;
-      } else {
-        persistState();
-      }
-    }, (err) => {
-      console.warn("Firestore snapshot waiting:", err);
-      setSyncUI("Enable Firestore DB", false);
-    });
-
-    function compressImage(file, maxW = 800) {
-      return new Promise((resolve) => {
-        const reader = new FileReader();
-        reader.onload = (e) => {
-          const img = new Image();
-          img.onload = () => {
-            const canvas = document.createElement("canvas");
-            const scale = Math.min(1, maxW / img.width);
-            canvas.width = img.width * scale;
-            canvas.height = img.height * scale;
-            canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height);
-            resolve(canvas.toDataURL("image/jpeg", 0.78));
-          };
-          img.src = e.target.result;
+        const firebaseConfig = {
+            apiKey: "AIzaSyCpGeV_tcxY12BLLuKR3y13L7s3ryrrDlo",
+            authDomain: "modelops-sync.firebaseapp.com",
+            projectId: "modelops-sync",
+            storageBucket: "modelops-sync.firebasestorage.app",
+            messagingSenderId: "183766773866",
+            appId: "1:183766773866:web:c80fcaddd1921b4b9a5a13"
         };
-        reader.readAsDataURL(file);
-      });
-    }
 
-    function renderAll() {
-      // Profile
-      document.getElementById("prof-name").textContent = state.profile.name;
-      document.getElementById("prof-base").textContent = state.profile.base;
-      document.getElementById("prof-avatar").src = state.profile.avatar;
-      document.getElementById("comp-height").textContent = state.profile.height;
-      document.getElementById("comp-bwh").textContent = state.profile.bwh;
-      document.getElementById("comp-shoe").textContent = state.profile.shoe;
+        const fbApp = initializeApp(firebaseConfig);
+        const db = getFirestore(fbApp);
+        const cloudDocRef = doc(db, "modelops_data", "yaroslava_bento_v4");
 
-      // Agencies
-      const agList = document.getElementById("agency-list");
-      agList.innerHTML = state.agencies.map(a => `
-        <div class="agency-item">
-          <div>
-            <div class="agency-name">${a.name}</div>
-            <div class="agency-sub">${a.loc} • ${a.role} ${a.contact ? "• " + a.contact : ""}</div>
-          </div>
-          <button class="btn btn-ghost-dark" style="padding:4px 7px; font-size:0.68rem;" onclick="deleteAgency('${a.id}')">✕</button>
-        </div>
-      `).join("");
+        const STORAGE_KEY = 'modelops_bento_pastel_sky_v4';
 
-      // Jobs & Payments
-      const filtered = currentFilter === "ALL" ? state.jobs : state.jobs.filter(j => j.payStatus === currentFilter);
-      document.getElementById("jobs-count").textContent = `${filtered.length} Jobs`;
+        const RATES_TO_EUR = {
+            EUR: 1,
+            USD: 0.92,
+            UAH: 0.0225
+        };
 
-      const jobList = document.getElementById("job-list");
-      jobList.innerHTML = filtered.map(j => {
-        const net = Math.round(j.gross * (1 - (j.comm || 0) / 100));
-        const sym = CURRENCY_SYM[j.currency] || "€";
-        return `
-          <div class="job-item">
-            <div class="job-top">
-              <div>
-                <div class="job-client">${j.client}</div>
-                <div class="job-agency">${j.agency} • ${j.date}</div>
-              </div>
-              <div class="job-amount">
-                <div class="job-net">${sym}${net.toLocaleString()}</div>
-                <div class="job-gross">Gross ${sym}${j.gross.toLocaleString()} (-${j.comm}%)</div>
-              </div>
-            </div>
-            <div class="job-controls">
-              <select class="inline-select" onchange="updateJobField('${j.id}', 'payStatus', this.value)">
-                ${["Pending", "Invoiced", "Processing", "Paid", "Overdue"].map(st =>
-                  `<option value="${st}" ${j.payStatus === st ? "selected" : ""}>${st}</option>`
-                ).join("")}
-              </select>
-              <div class="mini-actions">
-                <button class="mini-btn" onclick="downloadICS('${j.id}')">📅 .ics</button>
-                <button class="mini-btn" onclick="printInvoice('${j.id}')">📄 Invoice</button>
-                <button class="mini-btn" onclick="deleteJob('${j.id}')">✕</button>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join("");
+        const defaultData = {
+            baseCurrency: 'EUR',
+            schengenEnabled: false,
+            schengenTrips: [
+                { id: 1, country: 'Portugal', entry: '2026-10-05', exit: '2026-11-01', days: 28 }
+            ],
+            profile: {
+                name: 'Yaroslava Branytska',
+                base: 'Kyiv / Lisbon',
+                height: '178 cm',
+                bwh: '82-60-89',
+                shoe: '39 EU',
+                eyeshair: 'Green / Brn',
+                ig: '@yaroslava.branytska',
+                cover: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=85'
+            },
+            billing: {
+                name: 'FOP Branytska Yaroslava',
+                tax: 'Tax ID / ІПН: 3648291045',
+                iban: 'IBAN: UA213223130000026007233566001\nSWIFT: PBANUA2X\nRevolut / PrivatBank EUR'
+            },
+            agencies: [
+                { id: 1, name: 'KModels', country: 'Ukraine • Kyiv', role: 'Mother Agency', comm: 20, booker: 'Olena — olena@kmodels.ua', status: 'Active' },
+                { id: 2, name: 'Best Models Lda', country: 'Portugal • Porto / Lisbon', role: 'Host / Placement', comm: 30, booker: 'Booking Desk — porto@bestmodels.pt', status: 'On Stay' },
+                { id: 3, name: 'Premium Models', country: 'France • Paris', role: 'Host / Placement', comm: 30, booker: 'Claire — claire@premium-models.com', status: 'Active' }
+            ],
+            jobs: [
+                {
+                    id: 101,
+                    client: 'Vogue Portugal Editorial',
+                    payer: 'Best Models Lda (Porto)',
+                    date: '2026-12-12',
+                    time: '09:00',
+                    type: 'Editorial',
+                    location: 'Estúdio 44, Rua da Boavista, Porto',
+                    currency: 'EUR',
+                    gross: 950,
+                    comm: 30,
+                    status: 'Invoiced',
+                    photoStatus: 'Waiting for Previews',
+                    driveLink: 'https://wetransfer.com',
+                    notes: 'Net-30 payment terms • @tiago.visuals'
+                },
+                {
+                    id: 102,
+                    client: 'Bevza Winter Campaign',
+                    payer: 'KModels (Kyiv)',
+                    date: '2026-11-28',
+                    time: '10:00',
+                    type: 'Commercial',
+                    location: 'Vozdvyzhenska Studio, Kyiv',
+                    currency: 'UAH',
+                    gross: 32000,
+                    comm: 20,
+                    status: 'Paid',
+                    photoStatus: 'Delivered',
+                    driveLink: 'https://drive.google.com',
+                    notes: 'Paid to FOP UAH account'
+                },
+                {
+                    id: 103,
+                    client: 'US E-Commerce Lookbook',
+                    payer: 'Direct Client (NYC)',
+                    date: '2026-12-19',
+                    time: '09:30',
+                    type: 'Lookbook',
+                    location: 'Avenida da Liberdade 190, Lisbon',
+                    currency: 'USD',
+                    gross: 1100,
+                    comm: 0,
+                    status: 'Pending',
+                    photoStatus: 'Selection',
+                    driveLink: '',
+                    notes: 'Direct booking, 50% deposit pending'
+                },
+                {
+                    id: 104,
+                    client: 'Lisbon Resort Capsule',
+                    payer: 'Best Models Lda (Lisbon)',
+                    date: '2026-11-15',
+                    time: '08:30',
+                    type: 'Commercial',
+                    location: 'Cascais Coastline Studio',
+                    currency: 'EUR',
+                    gross: 800,
+                    comm: 30,
+                    status: 'Processing',
+                    photoStatus: 'Retouching',
+                    driveLink: 'https://drive.google.com',
+                    notes: 'Agency confirmed wire transfer this week'
+                }
+            ],
+            standalonePhotos: [
+                { id: 201, title: 'Porto Noir Beauty Test', status: 'Retouching', photo: '@ines.frames', link: 'https://wetransfer.com', expiring: true }
+            ],
+            portfolio: [
+                { id: 301, url: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=800&q=85', category: 'Runway', caption: 'AW26 Tailored Coat' },
+                { id: 302, url: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=800&q=85', category: 'Beauty', caption: 'Noir Studio Beauty' },
+                { id: 303, url: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=85', category: 'Editorial', caption: 'Lisbon Sun Editorial' },
+                { id: 304, url: 'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=800&q=85', category: 'Commercial', caption: 'Minimalist Lookbook' },
+                { id: 305, url: 'https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=800&q=85', category: 'Editorial', caption: 'Monochrome Story' },
+                { id: 306, url: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=800&q=85', category: 'Beauty', caption: 'Natural Polaroid' }
+            ]
+        };
 
-      // KPIs in Base Currency
-      const base = state.baseCurrency || "EUR";
-      const baseSym = CURRENCY_SYM[base];
-      const toBase = (amt, cur) => (amt * (FX_TO_EUR[cur] || 1)) / (FX_TO_EUR[base] || 1);
+        let appData = loadData();
+        let currentJobFilter = 'ALL';
+        let currentPortfolioFilter = 'ALL';
+        let pendingUploadedPortfolioDataUrl = null;
+        let isApplyingRemote = false;
 
-      let awaiting = 0, paid = 0, processing = 0, overdue = 0;
-      state.jobs.forEach(j => {
-        const netBase = toBase(j.gross * (1 - (j.comm || 0) / 100), j.currency);
-        if (j.payStatus === "Pending" || j.payStatus === "Invoiced") awaiting += netBase;
-        if (j.payStatus === "Paid") paid += netBase;
-        if (j.payStatus === "Processing") processing += netBase;
-        if (j.payStatus === "Overdue") overdue += netBase;
-      });
+        function setSyncIndicator(text, colorClass) {
+            const txtEl = document.getElementById('cloud-sync-text');
+            const dotEl = document.getElementById('cloud-sync-dot');
+            if (txtEl) txtEl.textContent = text;
+            if (dotEl) dotEl.className = `w-1.5 h-1.5 rounded-full ${colorClass}`;
+        }
 
-      document.getElementById("kpi-awaiting").textContent = `${baseSym}${Math.round(awaiting).toLocaleString()}`;
-      document.getElementById("kpi-paid").textContent = `${baseSym}${Math.round(paid).toLocaleString()}`;
-      document.getElementById("kpi-processing").textContent = `${baseSym}${Math.round(processing).toLocaleString()}`;
-      document.getElementById("kpi-overdue").textContent = `${baseSym}${Math.round(overdue).toLocaleString()}`;
+        function loadData() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                return saved ? JSON.parse(saved) : JSON.parse(JSON.stringify(defaultData));
+            } catch (e) {
+                return JSON.parse(JSON.stringify(defaultData));
+            }
+        }
 
-      // Photos Deliverables Tracker
-      const photoList = document.getElementById("photos-tracker-list");
-      photoList.innerHTML = state.jobs.map(j => `
-        <div class="photo-task">
-          <div class="photo-task-head">
-            <strong style="font-size:0.82rem;">${j.client}</strong>
-            <select class="dark-select" onchange="updateJobField('${j.id}', 'photoStatus', this.value)">
-              ${["Waiting Previews", "Selection", "Retouching", "Delivered"].map(st =>
-                `<option value="${st}" ${j.photoStatus === st ? "selected" : ""}>${st}</option>`
-              ).join("")}
-            </select>
-          </div>
-          <div style="display:flex; gap:6px;">
-            <input class="dark-input" type="url" placeholder="Paste Drive / WeTransfer link..." value="${j.driveLink || ""}" onchange="updateJobField('${j.id}', 'driveLink', this.value)" />
-            ${j.driveLink ? `<a href="${j.driveLink}" target="_blank" class="btn btn-sky" style="padding:4px 9px; font-size:0.72rem; text-decoration:none;">Open</a>` : ""}
-          </div>
-        </div>
-      `).join("");
+        async function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+                renderAll();
+                if (!isApplyingRemote) {
+                    setSyncIndicator('Syncing...', 'bg-amber-400 animate-pulse');
+                    await setDoc(cloudDocRef, appData);
+                    setSyncIndicator('Cloud Synced', 'bg-emerald-400');
+                }
+            } catch (e) {
+                console.error('Cloud sync error:', e);
+                setSyncIndicator('Local Only', 'bg-rose-400');
+                showToast('Saved locally (check Firestore DB)');
+            }
+        }
 
-      // Portfolio Grid
-      const portGrid = document.getElementById("portfolio-grid");
-      portGrid.innerHTML = state.portfolio.map(p => `
-        <div class="port-card">
-          <img class="port-img" src="${p.url}" alt="${p.title}" />
-          <div class="port-info">
-            <div>
-              <div style="font-weight:700; font-size:0.82rem;">${p.title}</div>
-              <div style="font-size:0.7rem; color:var(--sky-accent);">${p.cat}</div>
-            </div>
-            <button class="btn btn-ghost-dark" style="padding:4px 7px; font-size:0.68rem;" onclick="deletePortfolio('${p.id}')">✕</button>
-          </div>
-        </div>
-      `).join("");
+        // Real-time listener across MacBook & iPhone
+        onSnapshot(cloudDocRef, (snapshot) => {
+            if (snapshot.exists()) {
+                isApplyingRemote = true;
+                appData = { ...JSON.parse(JSON.stringify(defaultData)), ...snapshot.data() };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+                renderAll();
+                setSyncIndicator('Cloud Synced', 'bg-emerald-400');
+                isApplyingRemote = false;
+            } else {
+                saveData();
+            }
+        }, (err) => {
+            console.warn('Firestore snapshot error:', err);
+            setSyncIndicator('Enable Firestore', 'bg-amber-400');
+        });
 
-      // Optional Schengen Tracker
-      const schSec = document.getElementById("schengen-section");
-      const schBtn = document.getElementById("schengen-toggle-btn");
-      schSec.style.display = state.showSchengen ? "block" : "none";
-      schBtn.textContent = `Schengen 90/180: ${state.showSchengen ? "ON" : "OFF"}`;
-      const days = Math.min(90, Math.max(0, Number(state.schengenDays) || 0));
-      document.getElementById("schengen-days-input").value = days;
-      document.getElementById("schengen-used-label").textContent = `Used: ${days} / 90 days`;
-      document.getElementById("schengen-left-label").textContent = `${90 - days} days remaining`;
-      document.getElementById("schengen-fill").style.width = `${(days / 90) * 100}%`;
-    }
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-y-24', 'opacity-0');
+            setTimeout(() => toast.classList.add('translate-y-24', 'opacity-0'), 2400);
+        }
 
-    // Window bindings for inline handlers
-    window.openModal = (id) => document.getElementById(id).classList.add("open");
-    window.closeModal = (id) => document.getElementById(id).classList.remove("open");
+        function formatMoney(amount, currency) {
+            const sym = { EUR: '€', USD: '$', UAH: '₴' };
+            return `${sym[currency] || ''}${Number(amount).toLocaleString('en-US', { maximumFractionDigits: 0 })}`;
+        }
 
-    window.openProfileModal = () => {
-      document.getElementById("ep-name").value = state.profile.name;
-      document.getElementById("ep-base").value = state.profile.base;
-      document.getElementById("ep-height").value = state.profile.height;
-      document.getElementById("ep-bwh").value = state.profile.bwh;
-      document.getElementById("ep-shoe").value = state.profile.shoe;
-      openModal("profile-modal");
-    };
+        function convertAmount(amount, fromCur, toCur) {
+            const inEur = amount * (RATES_TO_EUR[fromCur] || 1);
+            return inEur / (RATES_TO_EUR[toCur] || 1);
+        }
 
-    window.saveProfile = (e) => {
-      e.preventDefault();
-      state.profile.name = document.getElementById("ep-name").value;
-      state.profile.base = document.getElementById("ep-base").value;
-      state.profile.height = document.getElementById("ep-height").value;
-      state.profile.bwh = document.getElementById("ep-bwh").value;
-      state.profile.shoe = document.getElementById("ep-shoe").value;
-      closeModal("profile-modal");
-      persistState();
-    };
+        function compressImageFile(file, maxWidth, quality, callback) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxWidth) {
+                        h = Math.round((h * maxWidth) / w);
+                        w = maxWidth;
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    callback(canvas.toDataURL('image/jpeg', quality));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
 
-    window.uploadAvatar = async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      state.profile.avatar = await compressImage(file, 450);
-      persistState();
-    };
+        // ==================== RENDER ALL ====================
+        function renderAll() {
+            renderProfileAndAgencies();
+            renderJobsAndPayments();
+            renderKPIOverview();
+            renderPhotosBoard();
+            renderPortfolioGrid();
+            renderSchengenModule();
+            lucide.createIcons();
+        }
 
-    window.copyCompCard = (btn) => {
-      const txt = `${state.profile.name} | Height: ${state.profile.height} | B/W/H: ${state.profile.bwh} | ${state.profile.shoe} | ${state.profile.base}`;
-      navigator.clipboard.writeText(txt);
-      const orig = btn.textContent;
-      btn.textContent = "Copied to Clipboard ✓";
-      setTimeout(() => btn.textContent = orig, 1800);
-    };
+        // 1. Profile & Agencies
+        function renderProfileAndAgencies() {
+            const p = appData.profile;
+            document.getElementById('disp-name').textContent = p.name;
+            document.getElementById('disp-base').textContent = p.base || 'Kyiv / Lisbon';
+            document.getElementById('disp-height').textContent = p.height;
+            document.getElementById('disp-bwh').textContent = p.bwh;
+            document.getElementById('disp-shoe').textContent = p.shoe;
+            document.getElementById('disp-eyeshair').textContent = p.eyeshair;
+            document.getElementById('disp-ig').textContent = p.ig;
+            document.getElementById('profile-cover-img').src = p.cover;
 
-    window.addJob = (e) => {
-      e.preventDefault();
-      state.jobs.unshift({
-        id: "j" + Date.now(),
-        client: document.getElementById("j-client").value,
-        agency: document.getElementById("j-agency").value,
-        date: document.getElementById("j-date").value,
-        gross: Number(document.getElementById("j-gross").value),
-        currency: document.getElementById("j-currency").value,
-        comm: Number(document.getElementById("j-comm").value),
-        payStatus: document.getElementById("j-pay-status").value,
-        photoStatus: "Waiting Previews",
-        driveLink: "",
-        location: document.getElementById("j-location").value
-      });
-      e.target.reset();
-      closeModal("job-modal");
-      persistState();
-    };
+            const list = document.getElementById('agencies-bento-list');
+            list.innerHTML = appData.agencies.map(a => `
+                <div class="bg-obsidian/90 border border-white/10 hover:border-skyPastel/50 rounded-2xl p-3 transition-colors">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-bold uppercase tracking-widest text-skyPastel">${a.country}</span>
+                        <div class="flex items-center gap-1.5">
+                            <span class="text-[9px] font-bold uppercase px-2 py-0.5 rounded-full bg-skyPastel/15 text-skyPastel border border-skyPastel/30">${a.status || 'Active'}</span>
+                            <button onclick="deleteAgency(${a.id})" class="text-ashGray hover:text-rose-400 text-xs font-bold px-1" title="Remove">×</button>
+                        </div>
+                    </div>
+                    <div class="flex items-baseline justify-between mt-1">
+                        <h3 class="font-bold text-sm text-snowText">${a.name}</h3>
+                        <span class="text-[11px] font-medium text-ashGray">${a.role} (${a.comm}%)</span>
+                    </div>
+                    <p class="text-[11px] text-ashGray mt-0.5 truncate">${a.booker}</p>
+                </div>
+            `).join('');
+        }
 
-    window.updateJobField = (id, field, val) => {
-      const job = state.jobs.find(x => x.id === id);
-      if (job) {
-        job[field] = val;
-        persistState();
-      }
-    };
+        window.toggleInlineProfileEdit = function() {
+            const viewCard = document.getElementById('profile-view-card');
+            const editForm = document.getElementById('profile-inline-form');
+            const btnText = document.getElementById('inline-profile-btn-text');
+            const isEditing = !editForm.classList.contains('hidden');
 
-    window.deleteJob = (id) => {
-      state.jobs = state.jobs.filter(x => x.id !== id);
-      persistState();
-    };
+            if (isEditing) {
+                editForm.classList.add('hidden');
+                viewCard.classList.remove('hidden');
+                btnText.textContent = 'Edit';
+            } else {
+                const p = appData.profile;
+                document.getElementById('inl-name').value = p.name;
+                document.getElementById('inl-base').value = p.base || '';
+                document.getElementById('inl-height').value = p.height;
+                document.getElementById('inl-bwh').value = p.bwh;
+                document.getElementById('inl-shoe').value = p.shoe;
+                document.getElementById('inl-eyeshair').value = p.eyeshair;
+                document.getElementById('inl-ig').value = p.ig;
+                document.getElementById('inl-cover').value = p.cover.startsWith('data:') ? '' : p.cover;
 
-    window.setJobFilter = (f, el) => {
-      currentFilter = f;
-      document.querySelectorAll("#job-filters .chip").forEach(c => c.classList.remove("active"));
-      el.classList.add("active");
-      renderAll();
-    };
+                viewCard.classList.add('hidden');
+                editForm.classList.remove('hidden');
+                btnText.textContent = 'Close';
+            }
+        };
 
-    window.setBaseCurrency = (cur) => {
-      state.baseCurrency = cur;
-      persistState();
-    };
+        window.saveInlineProfile = function(e) {
+            e.preventDefault();
+            const customUrl = document.getElementById('inl-cover').value.trim();
+            appData.profile = {
+                name: document.getElementById('inl-name').value.trim() || appData.profile.name,
+                base: document.getElementById('inl-base').value.trim() || 'Kyiv / Lisbon',
+                height: document.getElementById('inl-height').value.trim(),
+                bwh: document.getElementById('inl-bwh').value.trim(),
+                shoe: document.getElementById('inl-shoe').value.trim(),
+                eyeshair: document.getElementById('inl-eyeshair').value.trim(),
+                ig: document.getElementById('inl-ig').value.trim(),
+                cover: customUrl ? customUrl : appData.profile.cover
+            };
+            window.toggleInlineProfileEdit();
+            saveData();
+            showToast('Profile updated');
+        };
 
-    window.addAgency = (e) => {
-      e.preventDefault();
-      state.agencies.push({
-        id: "a" + Date.now(),
-        name: document.getElementById("a-name").value,
-        loc: document.getElementById("a-loc").value,
-        role: document.getElementById("a-role").value,
-        contact: document.getElementById("a-contact").value
-      });
-      e.target.reset();
-      closeModal("agency-modal");
-      persistState();
-    };
+        window.handleAvatarFileUpload = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            compressImageFile(file, 600, 0.78, (dataUrl) => {
+                appData.profile.cover = dataUrl;
+                saveData();
+                showToast('Portrait uploaded');
+            });
+        };
 
-    window.deleteAgency = (id) => {
-      state.agencies = state.agencies.filter(x => x.id !== id);
-      persistState();
-    };
+        // 2. Jobs & Payments Ledger (Pastel Sky-Blue Bento Card)
+        window.filterJobs = function(status) {
+            currentJobFilter = status;
+            document.querySelectorAll('.job-filter-pill').forEach(btn => {
+                const label = btn.textContent;
+                const isMatch =
+                    (status === 'ALL' && label === 'All') ||
+                    (status === 'Invoiced' && label.startsWith('Invoiced')) ||
+                    label === status;
 
-    window.addPortfolioShot = async (e) => {
-      e.preventDefault();
-      const file = document.getElementById("p-file").files[0];
-      let url = document.getElementById("p-url").value;
-      if (file) url = await compressImage(file, 750);
-      if (!url) return alert("Please upload a photo or paste an image URL.");
-      state.portfolio.unshift({
-        id: "p" + Date.now(),
-        title: document.getElementById("p-title").value,
-        cat: document.getElementById("p-cat").value,
-        url
-      });
-      e.target.reset();
-      closeModal("photo-modal");
-      persistState();
-    };
+                btn.className = isMatch
+                    ? 'job-filter-pill px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-navyInk text-skyPastel'
+                    : 'job-filter-pill px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-skySoft text-navyInk/80 hover:bg-white';
+            });
+            renderJobsAndPayments();
+            lucide.createIcons();
+        };
 
-    window.deletePortfolio = (id) => {
-      state.portfolio = state.portfolio.filter(x => x.id !== id);
-      persistState();
-    };
+        function getJobSelectStyle(status) {
+            switch (status) {
+                case 'Paid':
+                    return 'bg-emerald-900/15 text-emerald-950 border-emerald-700/40';
+                case 'Invoiced':
+                    return 'bg-navyInk text-skyPastel border-navyInk';
+                case 'Processing':
+                    return 'bg-amber-900/15 text-amber-950 border-amber-700/40';
+                case 'Overdue':
+                    return 'bg-rose-900/20 text-rose-950 border-rose-700';
+                default:
+                    return 'bg-burgundy/15 text-burgundy border-burgundy/40';
+            }
+        }
 
-    window.toggleSchengen = () => {
-      state.showSchengen = !state.showSchengen;
-      persistState();
-    };
+        window.updateJobStatusInline = function(id, newStatus) {
+            const job = appData.jobs.find(j => j.id === id);
+            if (!job) return;
+            job.status = newStatus;
+            saveData();
+            showToast(`Status: ${newStatus}`);
+        };
 
-    window.updateSchengenDays = (val) => {
-      state.schengenDays = Number(val) || 0;
-      persistState();
-    };
+        function renderJobsAndPayments() {
+            const container = document.getElementById('jobs-bento-list');
+            const filtered = currentJobFilter === 'ALL'
+                ? appData.jobs
+                : currentJobFilter === 'Invoiced'
+                    ? appData.jobs.filter(j => j.status === 'Invoiced' || j.status === 'Processing')
+                    : appData.jobs.filter(j => j.status === currentJobFilter);
 
-    window.downloadICS = (id) => {
-      const j = state.jobs.find(x => x.id === id);
-      if (!j) return;
-      const d = (j.date || "2026-12-05").replace(/-/g, "");
-      const ics = [
-        "BEGIN:VCALENDAR",
-        "VERSION:2.0",
-        "BEGIN:VEVENT",
-        `SUMMARY:Shoot: ${j.client} (${j.agency})`,
-        `DTSTART;VALUE=DATE:${d}`,
-        `LOCATION:${j.location || "TBD"}`,
-        `DESCRIPTION:Fee: ${j.gross} ${j.currency} | Status: ${j.payStatus}`,
-        "END:VEVENT",
-        "END:VCALENDAR"
-      ].join("\r\n");
-      const blob = new Blob([ics], { type: "text/calendar" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = `${j.client.replace(/\s+/g, "_")}.ics`;
-      a.click();
-    };
+            if (!filtered.length) {
+                container.innerHTML = `<div class="text-center py-10 text-xs text-navyInk/60">No entries here. Click <strong>+ Add Job</strong> above.</div>`;
+                return;
+            }
 
-    window.printInvoice = (id) => {
-      const j = state.jobs.find(x => x.id === id);
-      if (!j) return;
-      const net = Math.round(j.gross * (1 - (j.comm || 0) / 100));
-      const sym = CURRENCY_SYM[j.currency] || "€";
-      const area = document.getElementById("print-area");
-      area.style.display = "block";
-      area.innerHTML = `
-        <h1 style="font-size:28px; margin-bottom:8px;">INVOICE #${j.id.toUpperCase()}</h1>
-        <p><strong>Talent:</strong> ${state.profile.name} (${state.profile.base})</p>
-        <p><strong>Bill To:</strong> ${j.agency}</p>
-        <p><strong>Project:</strong> ${j.client} • Shoot Date: ${j.date}</p>
-        <hr style="margin:20px 0;" />
-        <p>Gross Modeling Fee: ${sym}${j.gross}</p>
-        <p>Agency Commission (${j.comm}%): -${sym}${j.gross - net}</p>
-        <h2 style="margin-top:14px;">Total Net Payable: ${sym}${net} (${j.currency})</h2>
-      `;
-      window.print();
-      area.style.display = "none";
-    };
+            container.innerHTML = filtered.sort((a, b) => b.date.localeCompare(a.date)).map(j => {
+                const net = j.gross * (1 - j.comm / 100);
+                const selectStyle = getJobSelectStyle(j.status);
+                return `
+                <div class="bg-white/95 rounded-2xl p-3.5 border border-skyBorder hover:border-navyInk/40 transition-colors">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                <h3 class="font-bold text-sm text-navyInk">${j.client}</h3>
+                                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded-md bg-skySoft text-navyInk/80 border border-skyBorder">${j.type}</span>
+                            </div>
+                            <p class="text-xs text-navyInk/75 mt-0.5">From: <strong class="text-navyInk">${j.payer}</strong> • ${j.date}</p>
+                            ${j.notes ? `<p class="text-[11px] text-navyInk/60 mt-0.5">${j.notes}</p>` : ''}
+                        </div>
 
-    window.exportBackup = () => {
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "modelops-backup.json";
-      a.click();
-    };
+                        <select onchange="updateJobStatusInline(${j.id}, this.value)" class="px-2.5 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider border cursor-pointer focus:outline-none ${selectStyle}">
+                            <option value="Pending" ${j.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                            <option value="Invoiced" ${j.status === 'Invoiced' ? 'selected' : ''}>Invoiced</option>
+                            <option value="Processing" ${j.status === 'Processing' ? 'selected' : ''}>Processing</option>
+                            <option value="Paid" ${j.status === 'Paid' ? 'selected' : ''}>Paid</option>
+                            <option value="Overdue" ${j.status === 'Overdue' ? 'selected' : ''}>Overdue</option>
+                        </select>
+                    </div>
 
-    window.importBackup = (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        state = JSON.parse(ev.target.result);
-        persistState();
-      };
-      reader.readAsText(file);
-    };
+                    <div class="mt-2.5 pt-2 border-t border-skyBorder/60 flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-baseline gap-2">
+                            <span class="impact-display text-xl text-burgundy">${formatMoney(net, j.currency)}</span>
+                            <span class="text-[11px] text-navyInk/65">Net (${formatMoney(j.gross, j.currency)} − ${j.comm}%)</span>
+                        </div>
 
-    renderAll();
-  </script>
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="downloadJobICS(${j.id})" title="Apple Calendar (.ics)" class="p-1.5 rounded-lg bg-skySoft hover:bg-skyBorder text-navyInk transition-colors">
+                                <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                            </button>
+                            <button onclick="openInvoiceModal(${j.id})" title="PDF Invoice" class="px-2 py-1 rounded-lg bg-skySoft hover:bg-burgundy hover:text-snowText text-navyInk text-[10px] font-bold uppercase transition-colors flex items-center gap-1">
+                                <i data-lucide="file-text" class="w-3 h-3"></i>
+                                <span>Invoice</span>
+                            </button>
+                            <button onclick="openJobModal(${j.id})" title="Edit" class="px-2 py-1 rounded-lg bg-skySoft hover:bg-navyInk hover:text-skyPastel text-navyInk text-[10px] font-bold uppercase transition-colors flex items-center gap-1">
+                                <i data-lucide="pencil" class="w-3 h-3"></i>
+                                <span>Edit</span>
+                            </button>
+                            <button onclick="deleteJob(${j.id})" title="Delete" class="p-1 text-navyInk/50 hover:text-rose-700">
+                                <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        // 3. Payout Overview KPI Tile
+        window.changeBaseCurrency = function(cur) {
+            appData.baseCurrency = cur;
+            saveData();
+        };
+
+        function renderKPIOverview() {
+            const base = appData.baseCurrency || 'EUR';
+            document.getElementById('base-currency-select').value = base;
+
+            let paidTotal = 0;
+            let processingTotal = 0;
+            let pendingTotal = 0;
+
+            appData.jobs.forEach(j => {
+                const net = j.gross * (1 - j.comm / 100);
+                const converted = convertAmount(net, j.currency, base);
+                if (j.status === 'Paid') paidTotal += converted;
+                else if (j.status === 'Invoiced' || j.status === 'Processing') processingTotal += converted;
+                else pendingTotal += converted;
+            });
+
+            const grandTotal = paidTotal + processingTotal + pendingTotal;
+            const paidPct = grandTotal > 0 ? Math.round((paidTotal / grandTotal) * 100) : 0;
+            const procPct = grandTotal > 0 ? Math.round((processingTotal / grandTotal) * 100) : 0;
+
+            document.getElementById('kpi-summary-rows').innerHTML = `
+                <div class="mb-2">
+                    <div class="w-full h-2 rounded-full bg-obsidian/80 overflow-hidden flex border border-white/10">
+                        <div class="bg-skyPastel h-full transition-all duration-500" style="width: ${paidPct}%"></div>
+                        <div class="bg-crimsonSoft h-full transition-all duration-500" style="width: ${procPct}%"></div>
+                    </div>
+                    <div class="flex justify-between text-[10px] text-snowText/75 mt-1">
+                        <span>Paid: <strong class="text-skyPastel">${paidPct}%</strong></span>
+                        <span>Total: <strong>${formatMoney(grandTotal, base)}</strong></span>
+                    </div>
+                </div>
+
+                <div class="bg-obsidian/65 rounded-xl p-2.5 border border-skyPastel/30 flex items-center justify-between">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-skyPastel">Paid</span>
+                    <span class="impact-display text-xl text-skyPastel">${formatMoney(paidTotal, base)}</span>
+                </div>
+                <div class="bg-obsidian/65 rounded-xl p-2.5 border border-white/10 flex items-center justify-between">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-snowText/80">Invoiced / Proc.</span>
+                    <span class="impact-display text-xl text-snowText">${formatMoney(processingTotal, base)}</span>
+                </div>
+                <div class="bg-obsidian/65 rounded-xl p-2.5 border border-white/10 flex items-center justify-between">
+                    <span class="text-[10px] font-bold uppercase tracking-wider text-snowText/80">Pending</span>
+                    <span class="impact-display text-xl text-rose-300">${formatMoney(pendingTotal, base)}</span>
+                </div>
+            `;
+        }
+
+        // 4. Photos Board
+        window.updatePhotoBoardStatus = function(source, id, newStatus) {
+            if (source === 'job') {
+                const j = appData.jobs.find(item => item.id === id);
+                if (j) j.photoStatus = newStatus;
+            } else {
+                const s = appData.standalonePhotos.find(item => item.id === id);
+                if (s) s.status = newStatus;
+            }
+            saveData();
+            showToast(`Photos: ${newStatus}`);
+        };
+
+        window.updatePhotoBoardLink = function(source, id, newLink) {
+            if (source === 'job') {
+                const j = appData.jobs.find(item => item.id === id);
+                if (j) j.driveLink = newLink.trim();
+            } else {
+                const s = appData.standalonePhotos.find(item => item.id === id);
+                if (s) s.link = newLink.trim();
+            }
+            saveData();
+            showToast('Link saved');
+        };
+
+        function renderPhotosBoard() {
+            const list = document.getElementById('photos-tracker-list');
+
+            const jobPhotoItems = appData.jobs.map(j => ({
+                source: 'job',
+                id: j.id,
+                title: j.client,
+                subtitle: `${j.payer} • ${j.date}`,
+                status: j.photoStatus || 'Waiting for Previews',
+                link: j.driveLink || '',
+                expiring: false
+            }));
+
+            const standaloneItems = (appData.standalonePhotos || []).map(s => ({
+                source: 'standalone',
+                id: s.id,
+                title: s.title,
+                subtitle: s.photo || 'Editorial / Test Shoot',
+                status: s.status || 'Waiting for Previews',
+                link: s.link || '',
+                expiring: s.expiring
+            }));
+
+            const combined = [...standaloneItems, ...jobPhotoItems];
+
+            const statusColors = {
+                'Waiting for Previews': 'bg-burgundy/60 text-snowText border-oxblood',
+                'Selection': 'bg-skyPastel/20 text-skyPastel border-skyPastel/40',
+                'Retouching': 'bg-amber-950/80 text-amber-300 border-amber-700',
+                'Delivered': 'bg-emerald-950/80 text-emerald-300 border-emerald-700'
+            };
+
+            list.innerHTML = combined.map(item => {
+                const badgeCls = statusColors[item.status] || statusColors['Waiting for Previews'];
+                return `
+                <div class="bg-obsidian border border-white/10 hover:border-skyPastel/45 rounded-2xl p-2.5 transition-colors space-y-1.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div class="min-w-0">
+                            <h3 class="font-bold text-xs text-snowText truncate">${item.title}</h3>
+                            <p class="text-[10px] text-ashGray truncate">${item.subtitle}</p>
+                        </div>
+                        ${item.source === 'standalone' ? `<button onclick="deletePhotoTracker(${item.id})" class="text-ashGray hover:text-rose-400 text-xs font-bold">×</button>` : ''}
+                    </div>
+
+                    ${item.expiring ? `<p class="text-[10px] font-bold text-rose-400 flex items-center gap-1"><i data-lucide="alert-circle" class="w-3 h-3"></i> Expiring link</p>` : ''}
+
+                    <div class="flex items-center justify-between gap-2">
+                        <select onchange="updatePhotoBoardStatus('${item.source}', ${item.id}, this.value)" class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase border cursor-pointer focus:outline-none ${badgeCls}">
+                            <option value="Waiting for Previews" ${item.status === 'Waiting for Previews' ? 'selected' : ''}>Waiting Previews</option>
+                            <option value="Selection" ${item.status === 'Selection' ? 'selected' : ''}>Selection</option>
+                            <option value="Retouching" ${item.status === 'Retouching' ? 'selected' : ''}>Retouching</option>
+                            <option value="Delivered" ${item.status === 'Delivered' ? 'selected' : ''}>Delivered</option>
+                        </select>
+
+                        ${item.link ? `<a href="${item.link}" target="_blank" class="text-[10px] font-bold text-skyPastel hover:underline flex items-center gap-0.5 shrink-0">Open <i data-lucide="arrow-up-right" class="w-3 h-3"></i></a>` : ''}
+                    </div>
+
+                    <input type="url" value="${item.link}" onchange="updatePhotoBoardLink('${item.source}', ${item.id}, this.value)" placeholder="Paste Drive / WeTransfer URL..." class="w-full bg-charcoal border border-white/10 focus:border-skyPastel rounded-lg px-2 py-1 text-[10px] text-snowText placeholder:text-neutral-600 focus:outline-none">
+                </div>
+            `}).join('');
+        }
+
+        // 5. Curated Portfolio Grid
+        window.filterPortfolio = function(cat) {
+            currentPortfolioFilter = cat;
+            document.querySelectorAll('.port-pill').forEach(btn => {
+                const active = (cat === 'ALL' && btn.textContent === 'All') || btn.textContent === cat;
+                btn.className = active
+                    ? 'port-pill px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-skyPastel text-navyInk'
+                    : 'port-pill px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-obsidian border border-white/10 text-ashGray hover:text-snowText';
+            });
+            renderPortfolioGrid();
+        };
+
+        function renderPortfolioGrid() {
+            const grid = document.getElementById('portfolio-bento-grid');
+            const items = currentPortfolioFilter === 'ALL'
+                ? appData.portfolio
+                : appData.portfolio.filter(p => p.category === currentPortfolioFilter);
+
+            grid.innerHTML = items.map((item, index) => {
+                const spanClass = index === 0 ? 'col-span-2 row-span-2 aspect-[3/4]' : 'col-span-1 aspect-[3/4]';
+                return `
+                <div class="${spanClass} group relative rounded-2xl overflow-hidden bg-obsidian border border-white/10 hover:border-skyPastel/55 transition-colors">
+                    <img src="${item.url}" alt="${item.caption}" onerror="this.src='https://placehold.co/600x800/131317/93D5FA?text=EDITORIAL'" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/25 to-transparent opacity-0 group-hover:opacity-100 transition-opacity p-3 flex flex-col justify-end">
+                        <span class="text-[9px] font-bold uppercase tracking-widest text-skyPastel">${item.category}</span>
+                        <p class="text-xs font-bold text-snowText">${item.caption}</p>
+                        <button onclick="deletePortfolioPhoto(${item.id})" class="absolute top-2.5 right-2.5 w-6 h-6 rounded-full bg-burgundy hover:bg-oxblood border border-skyPastel/40 text-snowText text-xs font-bold flex items-center justify-center" title="Delete">×</button>
+                    </div>
+                </div>
+            `}).join('');
+        }
+
+        // 6. Optional Schengen Module (OFF by default)
+        window.toggleSchengenModule = function() {
+            appData.schengenEnabled = !appData.schengenEnabled;
+            saveData();
+            showToast(appData.schengenEnabled ? 'Schengen 90/180: ON' : 'Schengen 90/180: OFF');
+        };
+
+        function renderSchengenModule() {
+            const section = document.getElementById('schengen-bento-section');
+            const headerLabel = document.getElementById('header-schengen-label');
+            const footerLabel = document.getElementById('footer-schengen-label');
+
+            if (appData.schengenEnabled) {
+                section.classList.remove('hidden');
+                headerLabel.textContent = 'Schengen 90/180: ON';
+                footerLabel.textContent = 'Hide Schengen 90/180 Tracker';
+            } else {
+                section.classList.add('hidden');
+                headerLabel.textContent = 'Schengen 90/180: OFF';
+                footerLabel.textContent = 'Enable Schengen 90/180 Tracker';
+            }
+
+            const used = appData.schengenTrips.reduce((s, t) => s + Number(t.days), 0);
+            const left = Math.max(0, 90 - used);
+            const pct = Math.min(100, Math.round((used / 90) * 100));
+
+            document.getElementById('schengen-used-days').textContent = `${used} days`;
+            document.getElementById('schengen-remaining-pill').textContent = `${left} Days Remaining`;
+            document.getElementById('schengen-progress-bar').style.width = `${pct}%`;
+
+            document.getElementById('schengen-trips-chips').innerHTML = appData.schengenTrips.map(t => `
+                <span class="inline-flex items-center gap-1.5 bg-white border border-skyBorder px-3 py-1 rounded-full text-xs font-medium text-navyInk">
+                    <span>${t.country} (${t.entry} → ${t.exit}): <strong class="text-burgundy">${t.days}d</strong></span>
+                    <button onclick="deleteSchengenTrip(${t.id})" class="text-navyInk/50 hover:text-rose-700 font-bold">×</button>
+                </span>
+            `).join('');
+        }
+
+        window.addSchengenTrip = function(e) {
+            e.preventDefault();
+            const country = document.getElementById('trip-country-input').value.trim();
+            const entry = document.getElementById('trip-entry-input').value;
+            const exit = document.getElementById('trip-exit-input').value;
+            if (!country || !entry || !exit) return;
+
+            const d1 = new Date(entry);
+            const d2 = new Date(exit);
+            const diffDays = Math.max(1, Math.round((d2 - d1) / (1000 * 60 * 60 * 24)) + 1);
+
+            appData.schengenTrips.push({ id: Date.now(), country, entry, exit, days: diffDays });
+            e.target.reset();
+            saveData();
+            showToast(`Added ${diffDays} days`);
+        };
+
+        window.deleteSchengenTrip = function(id) {
+            appData.schengenTrips = appData.schengenTrips.filter(t => t.id !== id);
+            saveData();
+        };
+
+        // ==================== CRUD & APPLE CALENDAR / INVOICES ====================
+        window.updateModalNetPreview = function() {
+            const cur = document.getElementById('job-currency').value;
+            const gross = parseFloat(document.getElementById('job-gross').value) || 0;
+            const comm = parseFloat(document.getElementById('job-comm').value) || 0;
+            const net = gross * (1 - comm / 100);
+            document.getElementById('modal-net-preview').textContent = formatMoney(net, cur);
+        };
+
+        window.openJobModal = function(id = null) {
+            document.getElementById('job-form').reset();
+            document.getElementById('job-id').value = '';
+            document.getElementById('job-modal-title').textContent = id ? 'Edit Job & Payment' : 'Add Job & Payment';
+
+            if (id) {
+                const j = appData.jobs.find(item => item.id === id);
+                if (j) {
+                    document.getElementById('job-id').value = j.id;
+                    document.getElementById('job-client').value = j.client;
+                    document.getElementById('job-payer').value = j.payer;
+                    document.getElementById('job-date').value = j.date;
+                    document.getElementById('job-time').value = j.time || '09:00';
+                    document.getElementById('job-type').value = j.type;
+                    document.getElementById('job-location').value = j.location || '';
+                    document.getElementById('job-currency').value = j.currency;
+                    document.getElementById('job-gross').value = j.gross;
+                    document.getElementById('job-comm').value = j.comm;
+                    document.getElementById('job-status').value = j.status;
+                    document.getElementById('job-photo-status').value = j.photoStatus || 'Waiting for Previews';
+                    document.getElementById('job-drive-link').value = j.driveLink || '';
+                    document.getElementById('job-notes').value = j.notes || '';
+                }
+            }
+            window.updateModalNetPreview();
+            window.openModal('job-modal');
+        };
+
+        window.saveJob = function(e) {
+            e.preventDefault();
+            const id = document.getElementById('job-id').value;
+            const payload = {
+                id: id ? Number(id) : Date.now(),
+                client: document.getElementById('job-client').value,
+                payer: document.getElementById('job-payer').value,
+                date: document.getElementById('job-date').value,
+                time: document.getElementById('job-time').value,
+                type: document.getElementById('job-type').value,
+                location: document.getElementById('job-location').value,
+                currency: document.getElementById('job-currency').value,
+                gross: parseFloat(document.getElementById('job-gross').value),
+                comm: parseFloat(document.getElementById('job-comm').value) || 0,
+                status: document.getElementById('job-status').value,
+                photoStatus: document.getElementById('job-photo-status').value,
+                driveLink: document.getElementById('job-drive-link').value.trim(),
+                notes: document.getElementById('job-notes').value.trim()
+            };
+
+            if (id) {
+                const idx = appData.jobs.findIndex(j => j.id === Number(id));
+                appData.jobs[idx] = payload;
+            } else {
+                appData.jobs.unshift(payload);
+            }
+            window.closeModal('job-modal');
+            saveData();
+            showToast('Saved');
+        };
+
+        window.deleteJob = function(id) {
+            appData.jobs = appData.jobs.filter(j => j.id !== id);
+            saveData();
+            showToast('Deleted');
+        };
+
+        function buildICSEvent(j) {
+            const cleanDate = j.date.replace(/-/g, '');
+            const timeStr = j.time || '09:00';
+            const cleanTime = timeStr.replace(':', '') + '00';
+            const endHour = String((parseInt(timeStr.split(':')[0], 10) + 4) % 24).padStart(2, '0');
+            const endTime = endHour + timeStr.split(':')[1] + '00';
+
+            return [
+                'BEGIN:VEVENT',
+                `UID:modelops-${j.id}@yaroslavabranytska`,
+                `DTSTAMP:${cleanDate}T${cleanTime}`,
+                `DTSTART:${cleanDate}T${cleanTime}`,
+                `DTEND:${cleanDate}T${endTime}`,
+                `SUMMARY:📸 ${j.client} (${j.type})`,
+                `LOCATION:${j.location || 'TBD'}`,
+                `DESCRIPTION:Agency/Payer: ${j.payer} | Fee: ${formatMoney(j.gross, j.currency)}`,
+                'END:VEVENT'
+            ].join('\r\n');
+        }
+
+        function downloadICS(filename, body) {
+            const content = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//ModelOps//EN', body, 'END:VCALENDAR'].join('\r\n');
+            const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Exported to Apple Calendar (.ics)');
+        }
+
+        window.downloadJobICS = function(id) {
+            const j = appData.jobs.find(item => item.id === id);
+            if (j) downloadICS(`${j.client.replace(/\s+/g, '_')}.ics`, buildICSEvent(j));
+        };
+
+        window.exportAllShootsICS = function() {
+            const all = appData.jobs.map(buildICSEvent).join('\r\n');
+            downloadICS('ModelOps_Schedule.ics', all);
+        };
+
+        window.openAgencyModal = function() { window.openModal('agency-modal'); };
+        window.saveAgency = function(e) {
+            e.preventDefault();
+            appData.agencies.push({
+                id: Date.now(),
+                name: document.getElementById('ag-name').value,
+                country: document.getElementById('ag-country').value,
+                status: document.getElementById('ag-status').value,
+                role: document.getElementById('ag-role').value,
+                comm: parseInt(document.getElementById('ag-comm').value, 10) || 20,
+                booker: document.getElementById('ag-booker').value
+            });
+            e.target.reset();
+            window.closeModal('agency-modal');
+            saveData();
+            showToast('Agency added');
+        };
+        window.deleteAgency = function(id) {
+            appData.agencies = appData.agencies.filter(a => a.id !== id);
+            saveData();
+        };
+
+        window.copyCompCard = function() {
+            const p = appData.profile;
+            const ag = appData.agencies.map(a => `${a.name} (${a.country})`).join(', ');
+            const text = `${p.name.toUpperCase()} (${p.base})\nHeight: ${p.height} | Measurements: ${p.bwh} | Shoe: ${p.shoe} | Eyes/Hair: ${p.eyeshair}\nAgencies: ${ag}\nIG: ${p.ig}`;
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Comp card copied');
+        };
+
+        window.openPhotoTrackerModal = function() { window.openModal('photo-tracker-modal'); };
+        window.savePhotoTracker = function(e) {
+            e.preventDefault();
+            if (!appData.standalonePhotos) appData.standalonePhotos = [];
+            appData.standalonePhotos.unshift({
+                id: Date.now(),
+                title: document.getElementById('pt-title').value,
+                status: document.getElementById('pt-status').value,
+                photo: document.getElementById('pt-photo').value,
+                link: document.getElementById('pt-link').value.trim(),
+                expiring: document.getElementById('pt-expiring').checked
+            });
+            e.target.reset();
+            window.closeModal('photo-tracker-modal');
+            saveData();
+            showToast('Photo task added');
+        };
+        window.deletePhotoTracker = function(id) {
+            appData.standalonePhotos = (appData.standalonePhotos || []).filter(d => d.id !== id);
+            saveData();
+        };
+
+        window.openPortfolioModal = function() {
+            pendingUploadedPortfolioDataUrl = null;
+            document.getElementById('port-file-status').classList.add('hidden');
+            window.openModal('portfolio-modal');
+        };
+
+        window.handlePortfolioFileSelect = function(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const statusEl = document.getElementById('port-file-status');
+            statusEl.textContent = 'Compressing...';
+            statusEl.classList.remove('hidden');
+
+            compressImageFile(file, 750, 0.76, (dataUrl) => {
+                pendingUploadedPortfolioDataUrl = dataUrl;
+                statusEl.textContent = `✓ Ready: ${file.name}`;
+            });
+        };
+
+        window.savePortfolioPhoto = function(e) {
+            e.preventDefault();
+            const urlInput = document.getElementById('port-url').value.trim();
+            const finalUrl = pendingUploadedPortfolioDataUrl || urlInput;
+            if (!finalUrl) {
+                showToast('Upload a file or paste a URL');
+                return;
+            }
+            appData.portfolio.unshift({
+                id: Date.now(),
+                url: finalUrl,
+                category: document.getElementById('port-cat').value,
+                caption: document.getElementById('port-caption').value
+            });
+            pendingUploadedPortfolioDataUrl = null;
+            e.target.reset();
+            window.closeModal('portfolio-modal');
+            saveData();
+            showToast('Added to portfolio');
+        };
+
+        window.deletePortfolioPhoto = function(id) {
+            appData.portfolio = appData.portfolio.filter(p => p.id !== id);
+            saveData();
+            showToast('Removed');
+        };
+
+        window.openBillingModal = function() {
+            document.getElementById('bill-name').value = appData.billing.name;
+            document.getElementById('bill-tax').value = appData.billing.tax;
+            document.getElementById('bill-iban').value = appData.billing.iban;
+            window.openModal('billing-modal');
+        };
+        window.saveBilling = function(e) {
+            e.preventDefault();
+            appData.billing = {
+                name: document.getElementById('bill-name').value,
+                tax: document.getElementById('bill-tax').value,
+                iban: document.getElementById('bill-iban').value
+            };
+            window.closeModal('billing-modal');
+            saveData();
+            showToast('Requisites saved');
+        };
+
+        window.openInvoiceModal = function(id) {
+            const j = appData.jobs.find(item => item.id === id);
+            if (!j) return;
+            const net = j.gross * (1 - j.comm / 100);
+            document.getElementById('inv-num').textContent = `INV-${new Date().getFullYear()}-${String(j.id).slice(-3)}`;
+            document.getElementById('inv-sender').textContent = appData.billing.name;
+            document.getElementById('inv-tax').textContent = appData.billing.tax;
+            document.getElementById('inv-payer').textContent = j.payer;
+            document.getElementById('inv-date').textContent = j.date;
+            document.getElementById('inv-desc').textContent = `${j.client} (${j.type})`;
+            document.getElementById('inv-gross').textContent = formatMoney(j.gross, j.currency);
+            document.getElementById('inv-comm').textContent = `${j.comm}%`;
+            document.getElementById('inv-net').textContent = formatMoney(net, j.currency);
+            document.getElementById('inv-iban').textContent = appData.billing.iban;
+            window.openModal('invoice-modal');
+        };
+
+        window.exportBackup = function() {
+            const blob = new Blob([JSON.stringify(appData, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ModelOps_Backup_${new Date().toISOString().split('T')[0]}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Backup exported');
+        };
+
+        window.importBackup = function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const parsed = JSON.parse(ev.target.result);
+                    if (parsed && parsed.profile && parsed.jobs) {
+                        appData = parsed;
+                        saveData();
+                        showToast('Backup restored');
+                    }
+                } catch (err) {
+                    showToast('Invalid JSON file');
+                }
+            };
+            reader.readAsText(file);
+        };
+
+        window.resetDemoData = function() {
+            appData = JSON.parse(JSON.stringify(defaultData));
+            saveData();
+            showToast('Sample data restored');
+        };
+
+        window.openModal = function(id) {
+            const m = document.getElementById(id);
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        };
+
+        window.closeModal = function(id) {
+            const m = document.getElementById(id);
+            m.classList.add('hidden');
+            m.classList.remove('flex');
+        };
+
+        renderAll();
+    </script>
 </body>
 </html>
