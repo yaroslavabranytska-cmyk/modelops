@@ -117,10 +117,10 @@
                 <div class="flex items-center gap-2.5">
                     <span class="impact-display text-2xl text-snowText leading-none">MODEL<span class="text-skyPastel">OPS</span></span>
                     <span class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-skyPastel/15 text-skyPastel border border-skyPastel/30">Bento ERP</span>
-                    <span id="cloud-sync-badge" class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-obsidian border border-white/15 text-ashGray flex items-center gap-1.5">
-                        <span id="cloud-sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-                        <span id="cloud-sync-text">Syncing...</span>
-                    </span>
+<button id="auth-sync-btn" onclick="handleAuthClick()" class="text-[10px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full bg-obsidian hover:border-skyPastel border border-white/20 text-snowText flex items-center gap-1.5 transition-colors cursor-pointer">
+    <span id="cloud-sync-dot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+    <span id="cloud-sync-text">Owner Login (Unlock Sync)</span>
+</button>
                 </div>
             </div>
 
@@ -784,20 +784,23 @@
     <!-- ==================== APPLICATION SCRIPT + FIREBASE REAL-TIME SYNC ==================== -->
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js";
-        import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.0.2/firebase-auth.js";
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyCpGeV_tcxY12BLLuKR3y13L7s3ryrrDlo",
-            authDomain: "modelops-sync.firebaseapp.com",
-            projectId: "modelops-sync",
-            storageBucket: "modelops-sync.firebasestorage.app",
-            messagingSenderId: "183766773866",
-            appId: "1:183766773866:web:c80fcaddd1921b4b9a5a13"
-        };
+const firebaseConfig = {
+    apiKey: "AIzaSyCpGeV_tcxY12BLLuKR3y13L7s3ryrrDlo",
+    authDomain: "modelops-sync.firebaseapp.com",
+    projectId: "modelops-sync",
+    storageBucket: "modelops-sync.firebasestorage.app",
+    messagingSenderId: "183766773866",
+    appId: "1:183766773866:web:c80fcaddd1921b4b9a5a13"
+};
 
-        const fbApp = initializeApp(firebaseConfig);
-        const db = getFirestore(fbApp);
-        const cloudDocRef = doc(db, "modelops_data", "yaroslava_bento_v4");
+const fbApp = initializeApp(firebaseConfig);
+const db = getFirestore(fbApp);
+const auth = getAuth(fbApp);
+const provider = new GoogleAuthProvider();
+const cloudDocRef = doc(db, "modelops_data", "yaroslava_bento_v4");
 
         const STORAGE_KEY = 'modelops_bento_pastel_sky_v4';
 
@@ -934,38 +937,67 @@
             }
         }
 
-        async function saveData() {
-            try {
-                localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
-                renderAll();
-                if (!isApplyingRemote) {
-                    setSyncIndicator('Syncing...', 'bg-amber-400 animate-pulse');
-                    await setDoc(cloudDocRef, appData);
-                    setSyncIndicator('Cloud Synced', 'bg-emerald-400');
-                }
-            } catch (e) {
-                console.error('Cloud sync error:', e);
-                setSyncIndicator('Local Only', 'bg-rose-400');
-                showToast('Saved locally (check Firestore DB)');
-            }
-        }
+        let currentUser = null;
+let unsubscribeSnapshot = null;
 
-        // Real-time listener across MacBook & iPhone
-        onSnapshot(cloudDocRef, (snapshot) => {
+window.handleAuthClick = async function() {
+    if (currentUser) {
+        await signOut(auth);
+        localStorage.removeItem(STORAGE_KEY);
+        appData = JSON.parse(JSON.stringify(defaultData));
+        renderAll();
+        showToast('Locked & signed out');
+    } else {
+        try {
+            await signInWithPopup(auth, provider);
+        } catch (err) {
+            showToast('Sign-in closed or domain not authorized');
+        }
+    }
+};
+
+onAuthStateChanged(auth, (user) => {
+    currentUser = user;
+    if (unsubscribeSnapshot) {
+        unsubscribeSnapshot();
+        unsubscribeSnapshot = null;
+    }
+    if (user) {
+        setSyncIndicator('Cloud Synced • Sign Out', 'bg-emerald-400');
+        unsubscribeSnapshot = onSnapshot(cloudDocRef, (snapshot) => {
             if (snapshot.exists()) {
                 isApplyingRemote = true;
                 appData = { ...JSON.parse(JSON.stringify(defaultData)), ...snapshot.data() };
                 localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
                 renderAll();
-                setSyncIndicator('Cloud Synced', 'bg-emerald-400');
+                setSyncIndicator('Cloud Synced • Sign Out', 'bg-emerald-400');
                 isApplyingRemote = false;
             } else {
                 saveData();
             }
-        }, (err) => {
-            console.warn('Firestore snapshot error:', err);
-            setSyncIndicator('Enable Firestore', 'bg-amber-400');
+        }, () => {
+            setSyncIndicator('Access Denied (Wrong Email)', 'bg-rose-500');
+            showToast('This email is not authorized');
         });
+    } else {
+        setSyncIndicator('Owner Login (Unlock Sync)', 'bg-amber-400');
+    }
+});
+
+async function saveData() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appData));
+        renderAll();
+        if (currentUser && !isApplyingRemote) {
+            setSyncIndicator('Syncing...', 'bg-amber-400 animate-pulse');
+            await setDoc(cloudDocRef, appData);
+            setSyncIndicator('Cloud Synced • Sign Out', 'bg-emerald-400');
+        }
+    } catch (e) {
+        setSyncIndicator('Sync Blocked', 'bg-rose-500');
+        showToast('Saved locally only');
+    }
+}
 
         function showToast(msg) {
             const toast = document.getElementById('toast');
