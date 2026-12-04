@@ -194,7 +194,7 @@
                         <!-- Name -->
                         <div class="absolute bottom-2.5 left-5 right-5">
                             <p class="text-[10px] font-bold uppercase tracking-[0.2em] text-skyPastel">Model Book & Representation</p>
-                            <h1 id="disp-name" class="impact-display text-3xl text-snowText leading-tight">YAROSLAVA BRANYTSKA</h1>
+                            <h1 id="disp-name" class="impact-display text-3xl text-snowText leading-tight">YOUR NAME</h1>
                         </div>
                     </div>
 
@@ -814,104 +814,69 @@ const cloudDocRef = doc(db, "modelops_data", "yaroslava_bento_v4");
             baseCurrency: 'EUR',
             schengenEnabled: false,
             schengenTrips: [
-                { id: 1, country: 'Portugal', entry: '2026-10-05', exit: '2026-11-01', days: 28 }
+                { id: 1, country: 'Country', entry: '2026-10-05', exit: '2026-11-01', days: 28 }
             ],
             profile: {
-                name: 'Yaroslava Branytska',
-                base: 'Kyiv / Lisbon',
+                name: 'Your Name',
+                base: 'Your Location',
                 height: '178 cm',
                 bwh: '82-60-89',
                 shoe: '39 EU',
-                eyeshair: 'Green / Brn',
-                ig: '@yaroslava.branytska',
+                eyeshair: 'Eyes / Hair',
+                ig: '@yourhandle',
                 cover: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=900&q=85'
             },
             billing: {
-                name: 'FOP Branytska Yaroslava',
-                tax: 'Tax ID / ІПН: 3648291045',
-                iban: 'IBAN: UA213223130000026007233566001\nSWIFT: PBANUA2X\nRevolut / PrivatBank EUR'
+                name: '',
+                tax: '',
+                iban: ''
             },
             agencies: [
-                { id: 1, name: 'KModels', country: 'Ukraine • Kyiv', role: 'Mother Agency', comm: 20, booker: 'Olena — olena@kmodels.ua', status: 'Active' },
-                { id: 2, name: 'Best Models Lda', country: 'Portugal • Porto / Lisbon', role: 'Host / Placement', comm: 30, booker: 'Booking Desk — porto@bestmodels.pt', status: 'On Stay' },
-                { id: 3, name: 'Premium Models', country: 'France • Paris', role: 'Host / Placement', comm: 30, booker: 'Claire — claire@premium-models.com', status: 'Active' }
+                { id: 1, name: 'Agency Name', country: 'Your Location', role: 'Mother Agency', comm: 20, booker: 'Booker Contact', status: 'Active' },
+                { id: 2, name: 'Agency Name', country: 'Your Location', role: 'Host / Placement', comm: 30, booker: 'Booker Contact', status: 'Active' }
             ],
             jobs: [
                 {
                     id: 101,
-                    client: 'Vogue Portugal Editorial',
-                    payer: 'Best Models Lda (Porto)',
+                    client: 'Brand Name',
+                    payer: 'Agency Name',
                     date: '2026-12-12',
                     time: '09:00',
                     type: 'Editorial',
-                    location: 'Estúdio 44, Rua da Boavista, Porto',
+                    location: 'Your Location',
                     currency: 'EUR',
                     gross: 950,
                     comm: 30,
                     status: 'Invoiced',
                     photoStatus: 'Waiting for Previews',
-                    driveLink: 'https://wetransfer.com',
-                    notes: 'Net-30 payment terms • @tiago.visuals'
+                    driveLink: '',
+                    notes: 'Payment terms & credits'
                 },
                 {
                     id: 102,
-                    client: 'Bevza Winter Campaign',
-                    payer: 'KModels (Kyiv)',
+                    client: 'Brand Name',
+                    payer: 'Agency Name',
                     date: '2026-11-28',
                     time: '10:00',
                     type: 'Commercial',
-                    location: 'Vozdvyzhenska Studio, Kyiv',
-                    currency: 'UAH',
-                    gross: 32000,
+                    location: 'Your Location',
+                    currency: 'EUR',
+                    gross: 800,
                     comm: 20,
                     status: 'Paid',
                     photoStatus: 'Delivered',
-                    driveLink: 'https://drive.google.com',
-                    notes: 'Paid to FOP UAH account'
-                },
-                {
-                    id: 103,
-                    client: 'US E-Commerce Lookbook',
-                    payer: 'Direct Client (NYC)',
-                    date: '2026-12-19',
-                    time: '09:30',
-                    type: 'Lookbook',
-                    location: 'Avenida da Liberdade 190, Lisbon',
-                    currency: 'USD',
-                    gross: 1100,
-                    comm: 0,
-                    status: 'Pending',
-                    photoStatus: 'Selection',
                     driveLink: '',
-                    notes: 'Direct booking, 50% deposit pending'
-                },
-                {
-                    id: 104,
-                    client: 'Lisbon Resort Capsule',
-                    payer: 'Best Models Lda (Lisbon)',
-                    date: '2026-11-15',
-                    time: '08:30',
-                    type: 'Commercial',
-                    location: 'Cascais Coastline Studio',
-                    currency: 'EUR',
-                    gross: 800,
-                    comm: 30,
-                    status: 'Processing',
-                    photoStatus: 'Retouching',
-                    driveLink: 'https://drive.google.com',
-                    notes: 'Agency confirmed wire transfer this week'
+                    notes: 'Completed shoot'
                 }
             ],
             standalonePhotos: [
-                { id: 201, title: 'Porto Noir Beauty Test', status: 'Retouching', photo: '@ines.frames', link: 'https://wetransfer.com', expiring: true }
+                { id: 201, title: 'Brand Name', status: 'Retouching', photo: '@photographer', link: '', expiring: false }
             ],
             portfolio: [
-                { id: 301, url: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=800&q=85', category: 'Runway', caption: 'AW26 Tailored Coat' },
-                { id: 302, url: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=800&q=85', category: 'Beauty', caption: 'Noir Studio Beauty' },
-                { id: 303, url: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=85', category: 'Editorial', caption: 'Lisbon Sun Editorial' },
-                { id: 304, url: 'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=800&q=85', category: 'Commercial', caption: 'Minimalist Lookbook' },
-                { id: 305, url: 'https://images.unsplash.com/photo-1488426862026-3ee34a7d66df?auto=format&fit=crop&w=800&q=85', category: 'Editorial', caption: 'Monochrome Story' },
-                { id: 306, url: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=800&q=85', category: 'Beauty', caption: 'Natural Polaroid' }
+                { id: 301, url: 'https://images.unsplash.com/photo-1509631179647-0177331693ae?auto=format&fit=crop&w=800&q=85', category: 'Runway', caption: 'Brand Name' },
+                { id: 302, url: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=800&q=85', category: 'Beauty', caption: 'Brand Name' },
+                { id: 303, url: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=800&q=85', category: 'Editorial', caption: 'Brand Name' },
+                { id: 304, url: 'https://images.unsplash.com/photo-1529626455594-4ff0802cfb7e?auto=format&fit=crop&w=800&q=85', category: 'Commercial', caption: 'Brand Name' }
             ]
         };
 
